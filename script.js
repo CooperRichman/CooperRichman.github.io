@@ -35,7 +35,7 @@
 
   const MIN = -135, MAX = 135;
   const BLANK = 0.1;      // blanked moves cost this fraction of a lit move
-  const TAU = 1.0;        // phosphor decay time constant, seconds
+  const TAU = 0.5;        // phosphor decay time constant, seconds (short = visible redraw)
   const screen = document.getElementById('screen');
   const canvas = document.getElementById('trace');
   const ctx = canvas.getContext('2d');
@@ -49,7 +49,7 @@
 
   const norm = a => (a - MIN) / (MAX - MIN);
   const speedAt = a => 60 * Math.pow(90, norm(a));    // px/s along the trace
-  const intensity = () => 1 - 0.45 * norm(angle);      // slower beam dwells longer, so brighter
+  const intensity = () => 1 - 0.25 * norm(angle);      // slower beam dwells longer, so brighter
 
   /* Text -> beam path. The path is a closed loop: after the last letter the
      beam flies back (blanked) to where it started, then draws it all again. */
@@ -131,11 +131,11 @@
 
   function render(now, sp) {
     lctx.clearRect(0, 0, W, H);
-    lctx.lineJoin = 'round'; lctx.lineCap = 'butt'; lctx.lineWidth = 2.4;
+    lctx.lineJoin = 'round'; lctx.lineCap = 'butt'; lctx.lineWidth = 2.8;
     for (const c of chunks) {
       const a = c.i * Math.exp(-(reduce ? 0 : (now - c.t) / 1000) / TAU);
       if (a < 0.02) continue;
-      lctx.strokeStyle = `rgba(130,255,180,${a.toFixed(3)})`;
+      lctx.strokeStyle = `rgba(150,255,195,${a.toFixed(3)})`;
       lctx.beginPath(); tracePath(lctx, c.a, c.b); lctx.stroke();
     }
     for (const g of glows) {
@@ -144,7 +144,7 @@
     }
     ctx.clearRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 0.6; ctx.drawImage(glows[0].c, 0, 0, W, H);
+    ctx.globalAlpha = 0.9; ctx.drawImage(glows[0].c, 0, 0, W, H);
     ctx.globalAlpha = 0.7; ctx.drawImage(glows[1].c, 0, 0, W, H);
     ctx.globalAlpha = 1;   ctx.globalCompositeOperation = 'source-over';
     ctx.drawImage(layer, 0, 0, W, H);
