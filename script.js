@@ -34,6 +34,7 @@
   ];
 
   const MIN = -135, MAX = 135;
+  const TRACE = '150,205,255';   // trace color (r,g,b). Green would be '150,255,195'.
   const BLANK = 0.1;      // blanked moves cost this fraction of a lit move
   const TAU = 0.5;        // phosphor decay time constant, seconds (short = visible redraw)
   const screen = document.getElementById('screen');
@@ -137,7 +138,7 @@
     for (const c of chunks) {
       const a = c.i * Math.exp(-(reduce ? 0 : (now - c.t) / 1000) / TAU);
       if (a < 0.02) continue;
-      lctx.strokeStyle = `rgba(150,255,195,${a.toFixed(3)})`;
+      lctx.strokeStyle = `rgba(${TRACE},${a.toFixed(3)})`;
       lctx.beginPath(); tracePath(lctx, c.a, c.b); lctx.stroke();
     }
     for (const g of glows) {
@@ -154,9 +155,9 @@
     if (power && !reduce) {                       // the beam spot itself
       const p = posAt(d), a = p.on ? 1 : 0.4;
       const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 20);
-      g.addColorStop(0, `rgba(235,255,245,${a})`);
-      g.addColorStop(0.15, `rgba(120,255,180,${a * 0.85})`);
-      g.addColorStop(1, 'rgba(40,255,120,0)');
+      g.addColorStop(0, `rgba(240,248,255,${a})`);
+      g.addColorStop(0.15, `rgba(130,190,255,${a * 0.85})`);
+      g.addColorStop(1, 'rgba(50,120,255,0)');
       ctx.globalCompositeOperation = 'lighter';
       ctx.fillStyle = g; ctx.fillRect(p.x - 20, p.y - 20, 40, 40);
       ctx.globalCompositeOperation = 'source-over';
