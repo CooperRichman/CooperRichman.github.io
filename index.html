@@ -11,7 +11,7 @@
     <header class="top-strip">
       <span class="model">CR 2213A</span>
       <span class="spec">60 MHz Dual Trace Oscilloscope</span>
-      <span class="status"><i class="led" id="led"></i>Beam <b id="readout">---</b></span>
+      <span class="status"><i class="led on" id="led"></i>Beam <b id="readout">---</b></span>
     </header>
 
     <h1 class="sr-only">Cooper Richman, Computer Engineering, UMass Amherst ’26</h1>
@@ -25,31 +25,48 @@
       <div class="crt-labels">
         <span>CH1 1 V/DIV</span>
         <span>CH2 1 V/DIV</span>
+        <span>X-Y</span>
         <span class="hint">Turn the big knob to change beam speed</span>
       </div>
     </section>
 
-    <section class="controls">
-      <div class="aux" aria-label="Reserved for the music module">
-        <span class="label">Aux input</span>
-        <div class="aux-screen">No signal</div>
+    <section class="controls" aria-hidden="false">
+      <div class="group" aria-hidden="true">
+        <span class="g-title">Display</span>
+        <div class="row">
+          <div class="mini"><i style="--r:35deg"></i><span>Intensity</span></div>
+          <div class="mini"><i style="--r:-20deg"></i><span>Focus</span></div>
+          <div class="mini"><i style="--r:70deg"></i><span>Trace rot</span></div>
+        </div>
       </div>
 
-      <div class="bank" aria-hidden="true">
-        <div class="mini"><i style="--r:-40deg"></i><span>Volts/div</span></div>
-        <div class="mini"><i style="--r:25deg"></i><span>Time/div</span></div>
-        <div class="mini"><i style="--r:80deg"></i><span>Position</span></div>
-        <div class="mini"><i style="--r:-100deg"></i><span>Level</span></div>
-        <div class="mini"><i style="--r:10deg"></i><span>Focus</span></div>
-        <div class="mini"><i style="--r:-65deg"></i><span>Holdoff</span></div>
-        <div class="mini"><i style="--r:120deg"></i><span>Position</span></div>
-        <div class="mini"><i style="--r:45deg"></i><span>Scale</span></div>
+      <div class="group" aria-hidden="true">
+        <span class="g-title">Vertical</span>
+        <div class="row">
+          <div class="mini"><i style="--r:-30deg"></i><span>Ch 1 volts/div</span></div>
+          <div class="mini"><i style="--r:-30deg"></i><span>Ch 2 volts/div</span></div>
+          <div class="mini"><i style="--r:15deg"></i><span>Position</span></div>
+          <div class="mini"><i style="--r:-55deg"></i><span>Position</span></div>
+        </div>
+        <div class="btns"><b>Ch 1</b><b>Both</b><b>Ch 2</b></div>
+      </div>
+
+      <div class="group" aria-hidden="true">
+        <span class="g-title">Horizontal</span>
+        <div class="row">
+          <div class="mini sec">
+            <div class="sec-wrap"><div class="sec-ring"></div><i class="lg" style="--r:-135deg"></i></div>
+            <span>A sec/div</span>
+          </div>
+          <div class="mini"><i style="--r:40deg"></i><span>Position</span></div>
+          <div class="mini"><i style="--r:-10deg"></i><span>Trig level</span></div>
+        </div>
       </div>
 
       <div class="main-knob" id="knobWrap">
         <div class="ticks" id="ticks" aria-hidden="true"></div>
         <div class="knob" id="knob" role="slider" tabindex="0"
-             aria-label="Beam speed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60"></div>
+             aria-label="Beam speed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62"></div>
         <span class="k-label slow" aria-hidden="true">Slow</span>
         <span class="k-label fast" aria-hidden="true">Fast</span>
         <span class="k-title" aria-hidden="true">Beam speed</span>
@@ -57,12 +74,12 @@
     </section>
 
     <footer class="ports">
-      <button class="key" id="power" type="button" aria-label="Redraw the display"><i class="led on"></i>Retrace</button>
+      <button class="key" id="power" type="button" aria-label="Beam on or off" aria-pressed="true"><i class="led on" id="pled"></i>Power</button>
       <span class="spacer"></span>
-      <div class="port"><i class="bnc"></i><span>CH 1</span></div>
-      <div class="port"><i class="bnc"></i><span>CH 2</span></div>
-      <div class="port"><i class="bnc"></i><span>Ext trig</span></div>
-      <div class="port"><i class="bnc small"></i><span>Probe adj</span></div>
+      <div class="port"><i class="bnc"></i><span>Ch 1 or X</span><small>1 MΩ 20 pF<br>400 V max</small></div>
+      <div class="port"><i class="bnc"></i><span>Ch 2 or Y</span><small>1 MΩ 20 pF<br>400 V max</small></div>
+      <div class="port"><i class="bnc"></i><span>Ext input</span><small>1 MΩ 20 pF<br>100 V max</small></div>
+      <div class="port"><i class="bnc small"></i><span>Probe adj</span><small>0.5 V</small></div>
     </footer>
   </div>
   <script src="script.js"></script>

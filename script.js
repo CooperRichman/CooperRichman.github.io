@@ -27,31 +27,36 @@
     GLYPHS[k] = RAW[k] ? RAW[k].split('|').map(s => s.split(',').map(p => [+p[0], +p[1]])) : [];
   }
 
-  /* y = vertical centre as a fraction of screen height, big = headline size */
   const LINES = [
     { t: 'COOPER RICHMAN',       y: 0.30, big: true },
     { t: 'COMPUTER ENGINEERING', y: 0.55 },
     { t: "UMASS AMHERST '26",    y: 0.68 }
   ];
 
-  const MIN = -135, MAX = 135, BLANK = 0.12;
+  const MIN = -135, MAX = 135;
+  const BLANK = 0.1;      // blanked moves cost this fraction of a lit move
+  const TAU = 1.0;        // phosphor decay time constant, seconds
   const screen = document.getElementById('screen');
   const canvas = document.getElementById('trace');
   const ctx = canvas.getContext('2d');
-  const store = document.createElement('canvas');   // holds everything drawn so far
-  const sctx = store.getContext('2d');
+  const layer = document.createElement('canvas');    // crisp trace, rebuilt each frame
+  const lctx = layer.getContext('2d');
+  const glows = [4, 12].map(f => ({ f, c: document.createElement('canvas') }));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  let W = 0, H = 0, dpr = 1, segs = [], total = 0, d = 0;
-  let angle = MIN + 0.6 * (MAX - MIN);
+  let W = 0, H = 0, dpr = 1, segs = [], total = 0, d = 0, chunks = [], power = true;
+  let angle = MIN + 0.62 * (MAX - MIN);
 
-  const speedAt = a => 20 * Math.pow(160, (a - MIN) / (MAX - MIN));   // px/s
   const norm = a => (a - MIN) / (MAX - MIN);
+  const speedAt = a => 60 * Math.pow(90, norm(a));    // px/s along the trace
+  const intensity = () => 1 - 0.45 * norm(angle);      // slower beam dwells longer, so brighter
 
-  /* Turn the text into beam segments (on = beam lit, off = blanked move). */
+  /* Text -> beam path. The path is a closed loop: after the last letter the
+     beam flies back (blanked) to where it started, then draws it all again. */
   function build() {
     segs = []; total = 0;
-    let cx = 0, cy = H / 2;
+    const sx = 0, sy = H / 2;
+    let cx = sx, cy = sy;
     const add = (x, y, on) => {
       const len = Math.hypot(x - cx, y - cy);
       if (len < 0.01) return;
@@ -62,7 +67,6 @@
     const units = t => t.length * 6 - 2;
     const sSub = Math.min(W * 0.74 / units(LINES[1].t), H * 0.07 / 6);
     const sBig = Math.min(sSub * 1.7, W * 0.8 / units(LINES[0].t), H * 0.14 / 6);
-
     for (const line of LINES) {
       const s = line.big ? sBig : sSub;
       const ox = (W - units(line.t) * s) / 2;
@@ -74,9 +78,10 @@
         }
       });
     }
+    add(sx, sy, false);
   }
 
-  function indexAt(p) {           // first segment ending after p
+  function indexAt(p) {
     let lo = 0, hi = segs.length - 1;
     while (lo < hi) {
       const mid = (lo + hi) >> 1;
@@ -90,16 +95,7 @@
     const t = Math.min(1, Math.max(0, (p - s.start) / s.cost));
     return { x: s.x0 + (s.x1 - s.x0) * t, y: s.y0 + (s.y1 - s.y0) * t, on: s.on };
   }
-
-  function drawRange(a, b, alpha) {
-    if (b <= a || !segs.length) return;
-    sctx.save();
-    sctx.lineCap = sctx.lineJoin = 'round';
-    sctx.lineWidth = 2.2;
-    sctx.strokeStyle = `rgba(110,255,170,${alpha})`;
-    sctx.shadowColor = 'rgba(60,255,140,.9)';
-    sctx.shadowBlur = 9;
-    sctx.beginPath();
+  function tracePath(g, a, b) {
     let lx = NaN, ly = NaN;
     for (let i = indexAt(a); i < segs.length; i++) {
       const s = segs[i];
@@ -108,14 +104,10 @@
       const t0 = Math.max(0, (a - s.start) / s.cost), t1 = Math.min(1, (b - s.start) / s.cost);
       const x0 = s.x0 + (s.x1 - s.x0) * t0, y0 = s.y0 + (s.y1 - s.y0) * t0;
       const x1 = s.x0 + (s.x1 - s.x0) * t1, y1 = s.y0 + (s.y1 - s.y0) * t1;
-      if (Math.abs(x0 - lx) > 0.01 || Math.abs(y0 - ly) > 0.01) sctx.moveTo(x0, y0);
-      sctx.lineTo(x1, y1); lx = x1; ly = y1;
+      if (Math.abs(x0 - lx) > 0.01 || Math.abs(y0 - ly) > 0.01) g.moveTo(x0, y0);
+      g.lineTo(x1, y1); lx = x1; ly = y1;
     }
-    sctx.stroke();
-    sctx.restore();
   }
-
-  const alphaNow = () => 1 - 0.5 * norm(angle);   // slower beam dwells longer = brighter
 
   function resize() {
     const r = screen.getBoundingClientRect();
@@ -123,50 +115,74 @@
     if (nw === W && nh === H) return;
     const frac = total ? d / total : 0;
     W = nw; H = nh; dpr = Math.min(window.devicePixelRatio || 1, 2);
-    for (const c of [canvas, store]) { c.width = W * dpr; c.height = H * dpr; }
+    for (const c of [canvas, layer]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    for (const g of glows) {
+      g.c.width = Math.max(1, Math.round(W * dpr / g.f));
+      g.c.height = Math.max(1, Math.round(H * dpr / g.f));
+      g.x = g.c.getContext('2d');
+      g.x.imageSmoothingQuality = 'high';
+    }
     build();
-    d = reduce ? total : frac * total;
-    drawRange(0, d, 0.85);
+    d = frac * total;
+    chunks = reduce ? [{ a: 0, b: total, t: 0, i: 1 }] : [];
   }
 
-  const led = document.getElementById('led');
-  const readout = document.getElementById('readout');
-
-  function render() {
+  function render(now, sp) {
+    lctx.clearRect(0, 0, W, H);
+    lctx.lineJoin = 'round'; lctx.lineCap = 'butt'; lctx.lineWidth = 2.4;
+    for (const c of chunks) {
+      const a = c.i * Math.exp(-(reduce ? 0 : (now - c.t) / 1000) / TAU);
+      if (a < 0.02) continue;
+      lctx.strokeStyle = `rgba(130,255,180,${a.toFixed(3)})`;
+      lctx.beginPath(); tracePath(lctx, c.a, c.b); lctx.stroke();
+    }
+    for (const g of glows) {
+      g.x.clearRect(0, 0, g.c.width, g.c.height);
+      g.x.drawImage(layer, 0, 0, g.c.width, g.c.height);
+    }
     ctx.clearRect(0, 0, W, H);
-    ctx.drawImage(store, 0, 0, W, H);
-    const done = d >= total;
-    const p = posAt(Math.min(d, total));
-    const a = done ? 0.35 : (p.on ? 1 : 0.4);
-    const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 22);
-    g.addColorStop(0, `rgba(235,255,245,${a})`);
-    g.addColorStop(0.15, `rgba(120,255,180,${a * 0.85})`);
-    g.addColorStop(1, 'rgba(40,255,120,0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(p.x - 22, p.y - 22, 44, 44);
-    led.classList.toggle('on', !done);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.6; ctx.drawImage(glows[0].c, 0, 0, W, H);
+    ctx.globalAlpha = 0.7; ctx.drawImage(glows[1].c, 0, 0, W, H);
+    ctx.globalAlpha = 1;   ctx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(layer, 0, 0, W, H);
+
+    if (power && !reduce) {                       // the beam spot itself
+      const p = posAt(d), a = p.on ? 1 : 0.4;
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 20);
+      g.addColorStop(0, `rgba(235,255,245,${a})`);
+      g.addColorStop(0.15, `rgba(120,255,180,${a * 0.85})`);
+      g.addColorStop(1, 'rgba(40,255,120,0)');
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = g; ctx.fillRect(p.x - 20, p.y - 20, 40, 40);
+      ctx.globalCompositeOperation = 'source-over';
+    }
   }
 
+  const readout = document.getElementById('readout');
+  const led = document.getElementById('led');
   let last = performance.now();
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     const sp = speedAt(angle);
-    if (d < total) {
-      const nd = Math.min(total, d + sp * dt);
-      drawRange(d, nd, alphaNow());
+    if (power && !reduce && total > 0) {
+      const i = intensity();
+      let nd = d + sp * dt;
+      while (nd >= total) { chunks.push({ a: d, b: total, t: now, i }); nd -= total; d = 0; }
+      chunks.push({ a: d, b: nd, t: now, i });
       d = nd;
     }
-    readout.textContent = d < total ? Math.round(sp) + ' px/s' : 'done';
-    render();
+    if (!reduce) while (chunks.length && (now - chunks[0].t) / 1000 > TAU * 3.7) chunks.shift();
+    readout.textContent = power ? Math.round(sp) + ' px/s' : 'off';
+    render(now, sp);
     requestAnimationFrame(frame);
   }
 
-  /* ---- the knob ---- */
+  /* ---- main knob ---- */
   const knob = document.getElementById('knob');
   const wrap = document.getElementById('knobWrap');
-
   function setAngle(a) {
     angle = Math.max(MIN, Math.min(MAX, a));
     knob.style.transform = `rotate(${angle}deg)`;
@@ -177,11 +193,7 @@
     return Math.atan2(e.clientX - (r.left + r.width / 2), -(e.clientY - (r.top + r.height / 2))) * 180 / Math.PI;
   };
   let lastPA = null;
-  knob.addEventListener('pointerdown', e => {
-    knob.setPointerCapture(e.pointerId);
-    lastPA = pointerAngle(e);
-    e.preventDefault();
-  });
+  knob.addEventListener('pointerdown', e => { knob.setPointerCapture(e.pointerId); lastPA = pointerAngle(e); e.preventDefault(); });
   knob.addEventListener('pointermove', e => {
     if (lastPA === null) return;
     const cur = pointerAngle(e);
@@ -202,7 +214,7 @@
     else if (e.key === 'End') { setAngle(MAX); e.preventDefault(); }
   });
 
-  /* tick marks around the knob */
+  /* tick marks around the main knob */
   const ticks = document.getElementById('ticks');
   for (let i = 0; i <= 10; i++) {
     const t = document.createElement('i');
@@ -210,10 +222,26 @@
     ticks.appendChild(t);
   }
 
-  /* retrace button */
-  document.getElementById('power').addEventListener('click', () => {
-    sctx.clearRect(0, 0, W, H);
-    d = 0;
+  /* SEC/DIV ring labels (decorative; the knob is parked on X-Y) */
+  const ring = document.querySelector('.sec-ring');
+  ['X-Y', '.5 s', '10 ms', '.1 ms', '1 µs'].forEach((txt, i) => {
+    const a = (MIN + i * (MAX - MIN) / 4) * Math.PI / 180, R = 40;
+    const s = document.createElement('span');
+    s.textContent = txt;
+    s.style.left = (28 + R * Math.sin(a)) + 'px';
+    s.style.top = (28 - R * Math.cos(a)) + 'px';
+    if (i === 0) s.className = 'on';
+    ring.appendChild(s);
+  });
+
+  /* power button turns the beam off and on */
+  const pbtn = document.getElementById('power');
+  const pled = document.getElementById('pled');
+  pbtn.addEventListener('click', () => {
+    power = !power;
+    pbtn.setAttribute('aria-pressed', power);
+    pled.classList.toggle('on', power);
+    led.classList.toggle('on', power);
   });
 
   setAngle(angle);
