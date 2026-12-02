@@ -48,8 +48,10 @@
   let angle = MIN + 0.62 * (MAX - MIN);
 
   const norm = a => (a - MIN) / (MAX - MIN);
-  const speedAt = a => 60 * Math.pow(90, norm(a));    // px/s along the trace
-  const intensity = () => 1 - 0.25 * norm(angle);      // slower beam dwells longer, so brighter
+  // px/s along the trace. The t^14 term only kicks in near the end of the dial, so
+  // fully maxed the beam redraws the text dozens of times a second (no visible dimming).
+  const speedAt = a => { const t = norm(a); return 60 * Math.pow(90, t) + 100000 * Math.pow(t, 14); };
+  const intensity = () => 1 - 0.1 * norm(angle);      // slower beam dwells longer, so brighter
 
   /* Text -> beam path. The path is a closed loop: after the last letter the
      beam flies back (blanked) to where it started, then draws it all again. */
@@ -170,12 +172,17 @@
     if (power && !reduce && total > 0) {
       const i = intensity();
       let nd = d + sp * dt;
-      while (nd >= total) { chunks.push({ a: d, b: total, t: now, i }); nd -= total; d = 0; }
-      chunks.push({ a: d, b: nd, t: now, i });
-      d = nd;
+      if (sp * dt >= total) {            // a whole redraw (or more) inside one frame
+        chunks = [{ a: 0, b: total, t: now, i }];
+        d = nd % total;
+      } else {
+        if (nd >= total) { chunks.push({ a: d, b: total, t: now, i }); nd -= total; d = 0; }
+        chunks.push({ a: d, b: nd, t: now, i });
+        d = nd;
+      }
     }
     if (!reduce) while (chunks.length && (now - chunks[0].t) / 1000 > TAU * 3.7) chunks.shift();
-    readout.textContent = power ? Math.round(sp) + ' px/s' : 'off';
+    readout.textContent = power ? (sp >= 10000 ? Math.round(sp / 1000) + 'k' : Math.round(sp)) + ' px/s' : 'off';
     render(now, sp);
     requestAnimationFrame(frame);
   }
@@ -225,11 +232,11 @@
   /* SEC/DIV ring labels (decorative; the knob is parked on X-Y) */
   const ring = document.querySelector('.sec-ring');
   ['X-Y', '.5 s', '10 ms', '.1 ms', '1 µs'].forEach((txt, i) => {
-    const a = (MIN + i * (MAX - MIN) / 4) * Math.PI / 180, R = 40;
+    const a = (MIN + i * (MAX - MIN) / 4) * Math.PI / 180, R = 37;
     const s = document.createElement('span');
     s.textContent = txt;
-    s.style.left = (28 + R * Math.sin(a)) + 'px';
-    s.style.top = (28 - R * Math.cos(a)) + 'px';
+    s.style.left = (25 + R * Math.sin(a)) + 'px';
+    s.style.top = (25 - R * Math.cos(a)) + 'px';
     if (i === 0) s.className = 'on';
     ring.appendChild(s);
   });

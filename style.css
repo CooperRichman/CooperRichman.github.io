@@ -56,10 +56,10 @@ body {
 .screen {
   flex: 1; position: relative; min-height: 340px; border-radius: 14px; overflow: hidden;
   background:
-    linear-gradient(to right, transparent calc(50% - .5px), rgba(93,255,160,.3) calc(50% - .5px), rgba(93,255,160,.3) calc(50% + .5px), transparent calc(50% + .5px)),
-    linear-gradient(to bottom, transparent calc(50% - .5px), rgba(93,255,160,.3) calc(50% - .5px), rgba(93,255,160,.3) calc(50% + .5px), transparent calc(50% + .5px)),
-    linear-gradient(to right, rgba(93,255,160,.12) 1px, transparent 1px) 0 0 / 10% 100%,
-    linear-gradient(to bottom, rgba(93,255,160,.12) 1px, transparent 1px) 0 0 / 100% 12.5%,
+    linear-gradient(to right, transparent calc(50% - .5px), rgba(125,180,240,.32) calc(50% - .5px), rgba(125,180,240,.32) calc(50% + .5px), transparent calc(50% + .5px)),
+    linear-gradient(to bottom, transparent calc(50% - .5px), rgba(125,180,240,.32) calc(50% - .5px), rgba(125,180,240,.32) calc(50% + .5px), transparent calc(50% + .5px)),
+    linear-gradient(to right, rgba(125,180,240,.14) 1px, transparent 1px) 0 0 / 10% 100%,
+    linear-gradient(to bottom, rgba(125,180,240,.14) 1px, transparent 1px) 0 0 / 100% 12.5%,
     radial-gradient(ellipse at center, #08200f 0%, #03100a 70%, #010603 100%);
   box-shadow: inset 0 0 60px rgba(0,0,0,.85), inset 0 0 0 2px #000;
 }
@@ -70,11 +70,11 @@ body {
 /* control panel */
 .controls {
   display: flex; flex-direction: column; gap: 10px;
-  padding: 18px 24px 12px 6px; min-width: 0;
+  padding: 12px 24px 6px 6px; min-width: 0;
 }
 .knobs {
   flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 1fr;
-  align-items: center; justify-items: center; min-height: 360px;
+  align-items: center; justify-items: center; min-height: 320px;
 }
 .mini { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
 .mini span { font-size: 9px; font-weight: 700; letter-spacing: .04em; line-height: 1.15; max-width: 8em; text-transform: uppercase; }
@@ -84,7 +84,7 @@ body {
   box-shadow: 0 3px 5px rgba(0,0,0,.45), 0 0 0 3px var(--panel-lo);
   transform: rotate(var(--r));
 }
-.mini i.lg { width: 56px; height: 56px; }
+.mini i.lg { width: 50px; height: 50px; }
 .mini i::after {
   content: ""; position: absolute; left: 50%; top: 4px; width: 3px; height: 12px;
   margin-left: -1.5px; background: #f1f4f6; border-radius: 2px;
@@ -95,7 +95,7 @@ body {
   background: linear-gradient(180deg, #e4e9ed, #aeb9c2); border: 1px solid var(--dark);
   box-shadow: 0 2px 0 var(--dark);
 }
-.sec-wrap { position: relative; width: 56px; height: 56px; margin: 12px 14px 4px; }
+.sec-wrap { position: relative; width: 50px; height: 50px; margin: 12px 14px 4px; }
 .sec-wrap i { position: absolute; inset: 0; }
 .sec-ring span {
   text-transform: none; letter-spacing: 0;
@@ -106,13 +106,14 @@ body {
 
 /* lower zone: nav buttons + main knob */
 .lower {
-  display: flex; justify-content: center; padding-top: 4px; border-top: 1.5px solid var(--line);
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding-top: 14px; border-top: 1.5px solid var(--line);
 }
-.nav { display: flex; gap: 10px; align-items: flex-end; margin-left: 22px; }
+.nav { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; justify-items: center; }
 .sq {
-  position: relative; width: 74px; height: 74px; display: grid; place-items: center; text-align: center;
+  position: relative; width: 100%; max-width: 68px; aspect-ratio: 1; display: grid; place-items: center; text-align: center;
   padding: 4px; text-decoration: none; text-transform: uppercase;
-  font-size: 8.5px; font-weight: 800; letter-spacing: 0; color: var(--dark);
+  font-size: 9px; font-weight: 800; letter-spacing: 0; color: var(--dark);
   background: linear-gradient(180deg, #e6ebef, #aeb9c2);
   border: 1px solid var(--dark); border-radius: 4px; box-shadow: 0 3px 0 var(--dark);
   transition: filter .1s;
@@ -125,7 +126,7 @@ body {
 /* main knob */
 .main-knob {
   position: relative; width: var(--knob); height: var(--knob);
-  margin: 20px auto 38px; filter: drop-shadow(0 14px 12px rgba(0,0,0,.5));
+  margin: 16px auto 36px; filter: drop-shadow(0 14px 12px rgba(0,0,0,.5));
 }
 .knob {
   position: absolute; inset: 0; border-radius: 50%; cursor: grab; touch-action: none; user-select: none;
@@ -194,6 +195,5 @@ body {
   .controls { padding: 6px 18px 8px; }
   .knobs { min-height: 300px; }
   .ports { flex-wrap: wrap; gap: 16px; }
-  .nav { margin-left: 0; flex-wrap: wrap; }
   .crt-labels .hint { display: none; }
 }
