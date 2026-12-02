@@ -7,85 +7,90 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="scope">
-    <header class="top-strip">
-      <span class="model">CR 2213A</span>
-      <span class="spec">60 MHz Dual Trace Oscilloscope</span>
-      <span class="status"><i class="led on" id="led"></i>Beam <b id="readout">---</b></span>
-    </header>
+  <div class="stage">
+    <div class="scope">
+      <header class="top-strip">
+        <span class="model">CR 2213A</span>
+        <span class="spec">60 MHz Dual Trace Oscilloscope</span>
+        <span class="status"><i class="led on" id="led"></i>Beam <b id="readout">---</b></span>
+      </header>
 
-    <h1 class="sr-only">Cooper Richman, Computer Engineering, UMass Amherst ’26</h1>
+      <h1 class="sr-only">Cooper Richman, Computer Engineering, UMass Amherst ’26</h1>
 
-    <section class="crt">
-      <div class="bezel">
-        <div class="screen" id="screen">
-          <canvas id="trace" aria-hidden="true"></canvas>
+      <section class="crt">
+        <div class="bezel">
+          <div class="screen" id="screen">
+            <canvas id="trace" aria-hidden="true"></canvas>
+          </div>
         </div>
-      </div>
-      <div class="crt-labels">
-        <span>CH1 1 V/DIV</span>
-        <span>CH2 1 V/DIV</span>
-        <span>X-Y</span>
-        <span class="hint">Turn the big knob to change beam speed</span>
-      </div>
-    </section>
-
-    <section class="controls">
-      <!-- decorative knobs, spread evenly over the panel -->
-      <div class="knobs" aria-hidden="true">
-        <div class="mini"><i style="--r:35deg"></i><span>Intensity</span></div>
-        <div class="mini"><i style="--r:-20deg"></i><span>Focus</span></div>
-        <div class="mini"><i style="--r:70deg"></i><span>Trace rot</span></div>
-        <div class="mini"><b class="pb"></b><span>Beam find</span></div>
-
-        <div class="mini"><i class="lg" style="--r:-30deg"></i><span>Ch 1 volts/div</span></div>
-        <div class="mini"><i style="--r:15deg"></i><span>Ch 1 position</span></div>
-        <div class="mini"><i style="--r:-55deg"></i><span>Ch 2 position</span></div>
-        <div class="mini"><i class="lg" style="--r:-30deg"></i><span>Ch 2 volts/div</span></div>
-
-        <div class="mini sec">
-          <div class="sec-wrap"><div class="sec-ring"></div><i class="lg" style="--r:-135deg"></i></div>
-          <span>A sec/div</span>
+        <div class="crt-labels">
+          <span>CH1 1 V/DIV</span>
+          <span>CH2 1 V/DIV</span>
+          <span>X-Y</span>
+          <span class="hint">Turn the big knob to change beam speed</span>
         </div>
-        <div class="mini"><i style="--r:40deg"></i><span>Horiz position</span></div>
-        <div class="mini"><i style="--r:-10deg"></i><span>Trig level</span></div>
-        <div class="mini"><i style="--r:60deg"></i><span>Holdoff</span></div>
-      </div>
+      </section>
 
-      <div class="lower">
-        <!-- Replace the hrefs. Section links can be #anchors or page names; the two
-             external ones open in a new tab. -->
-        <nav class="nav" aria-label="Site sections">
-          <a class="sq" href="#education">Education</a>
-          <a class="sq" href="#experience">Experience</a>
-          <a class="sq" href="#projects">Projects</a>
-          <a class="sq" href="#travel">Travel</a>
-          <a class="sq" href="#interests">Interests</a>
-          <a class="sq" href="#contact">Contact</a>
-          <a class="sq ext" href="https://www.linkedin.com/in/your-handle" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-          <a class="sq ext" href="https://github.com/your-handle" target="_blank" rel="noopener noreferrer">GitHub</a>
-        </nav>
+      <section class="controls">
+        <!-- decorative knobs; every name is a control on the real 2213A -->
+        <div class="knobs" aria-hidden="true">
+          <div class="mini"><i style="--r:35deg"></i><span>Intensity</span></div>
+          <div class="mini"><i style="--r:-20deg"></i><span>Focus</span></div>
+          <div class="mini"><i style="--r:70deg"></i><span>Trace rotation</span></div>
+          <div class="mini"><b class="pb"></b><span>Beam find</span></div>
 
-        <div class="main-knob" id="knobWrap">
-          <div class="ticks" id="ticks" aria-hidden="true"></div>
-          <div class="knob" id="knob" role="slider" tabindex="0"
-               aria-label="Beam speed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62"></div>
-          <span class="k-label slow" aria-hidden="true">Slow</span>
-          <span class="k-label fast" aria-hidden="true">Fast</span>
-          <span class="k-title" aria-hidden="true">Beam speed</span>
+          <div class="mini"><i class="lg" style="--r:-30deg"></i><span>Ch 1 volts/div</span></div>
+          <div class="mini"><i style="--r:15deg"></i><span>Ch 1 position</span></div>
+          <div class="mini"><i style="--r:-55deg"></i><span>Ch 2 position</span></div>
+          <div class="mini"><i class="lg" style="--r:-30deg"></i><span>Ch 2 volts/div</span></div>
+
+          <div class="mini sec">
+            <div class="sec-wrap"><div class="sec-ring"></div><i class="lg" style="--r:-135deg"></i></div>
+            <span>Sec/div</span>
+          </div>
+          <div class="mini"><i style="--r:50deg"></i><span>Sec/div variable</span></div>
+          <div class="mini"><i style="--r:-75deg"></i><span>Delay time multiplier</span></div>
+          <div class="mini"><i style="--r:-10deg"></i><span>Trigger level</span></div>
         </div>
-      </div>
-    </section>
 
-    <footer class="ports">
-      <button class="key" id="power" type="button" aria-label="Beam on or off" aria-pressed="true"><i class="led on" id="pled"></i>Power</button>
-      <span class="spacer"></span>
-      <div class="port"><i class="bnc"></i><span>Ch 1 or X</span><small>1 MΩ 20 pF<br>400 V max</small></div>
-      <div class="port"><i class="bnc"></i><span>Ch 2 or Y</span><small>1 MΩ 20 pF<br>400 V max</small></div>
-      <div class="port"><i class="bnc"></i><span>Ext input</span><small>1 MΩ 20 pF<br>100 V max</small></div>
-      <div class="port"><i class="bnc small"></i><span>Probe adj</span><small>0.5 V</small></div>
-    </footer>
+        <div class="lower">
+          <!-- Replace the hrefs. Section links can be #anchors or page names; the two
+               external ones open in a new tab. -->
+          <nav class="nav" aria-label="Site sections">
+            <a class="sq" href="#education"><span>Education</span></a>
+            <a class="sq" href="#experience"><span>Experience</span></a>
+            <a class="sq" href="#projects"><span>Projects</span></a>
+            <a class="sq" href="#travel"><span>Travel</span></a>
+            <a class="sq" href="#interests"><span>Interests</span></a>
+            <a class="sq" href="#contact"><span>Contact</span></a>
+            <a class="sq ext" href="https://www.linkedin.com/in/your-handle" target="_blank" rel="noopener noreferrer"><span>LinkedIn</span></a>
+            <a class="sq ext" href="https://github.com/your-handle" target="_blank" rel="noopener noreferrer"><span>GitHub</span></a>
+          </nav>
+
+          <div class="main-knob" id="knobWrap">
+            <div class="ticks" id="ticks" aria-hidden="true"></div>
+            <div class="knob" id="knob" role="slider" tabindex="0"
+                 aria-label="Beam speed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62"></div>
+            <span class="k-label slow" aria-hidden="true">Slow</span>
+            <span class="k-label fast" aria-hidden="true">Fast</span>
+            <span class="k-title" aria-hidden="true">Beam speed</span>
+          </div>
+        </div>
+      </section>
+
+      <footer class="ports">
+        <button class="key" id="power" type="button" aria-label="Beam on or off" aria-pressed="true"><i class="led on" id="pled"></i>Power</button>
+        <span class="spacer"></span>
+        <div class="port"><span>Ch 1 or X</span><small>1 MΩ 20 pF<br>400 V max</small><i class="bnc" data-cable="1"></i></div>
+        <div class="port"><span>Ch 2 or Y</span><small>1 MΩ 20 pF<br>400 V max</small><i class="bnc" data-cable="2"></i></div>
+        <div class="port"><span>Ext input</span><small>1 MΩ 20 pF<br>100 V max</small><i class="bnc"></i></div>
+        <div class="port"><span>Probe adjust</span><small>0.5 V</small><i class="bnc small"></i></div>
+      </footer>
+    </div>
   </div>
+
+  <!-- coax cables: drawn by script.js from the two cabled jacks down past the bottom of the page -->
+  <svg class="cables" id="cables" aria-hidden="true"></svg>
   <script src="script.js"></script>
 </body>
 </html>

@@ -35,8 +35,11 @@
 
   const MIN = -135, MAX = 135;
   const TRACE = '150,205,255';   // trace color (r,g,b). Green would be '150,255,195'.
-  const BLANK = 0.1;      // blanked moves cost this fraction of a lit move
-  const TAU = 0.5;        // phosphor decay time constant, seconds (short = visible redraw)
+  const BLANK = 0.1;             // blanked moves cost this fraction of a lit move
+  const TAU = 0.5;               // phosphor decay time constant, seconds
+  const DESIGN_W = 1520, DESIGN_H = 780, PAD = 14, MIN_S = 0.62, MAX_S = 2.2;
+
+  const root = document.documentElement;
   const screen = document.getElementById('screen');
   const canvas = document.getElementById('trace');
   const ctx = canvas.getContext('2d');
@@ -44,18 +47,26 @@
   const lctx = layer.getContext('2d');
   const glows = [4, 12].map(f => ({ f, c: document.createElement('canvas') }));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const compact = matchMedia('(max-width: 900px)');
 
-  let W = 0, H = 0, dpr = 1, segs = [], total = 0, d = 0, chunks = [], power = true;
+  let W = 0, H = 0, dpr = 1, sc = 1, segs = [], total = 0, d = 0, chunks = [], power = true;
   let angle = MIN + 0.62 * (MAX - MIN);
 
   const norm = a => (a - MIN) / (MAX - MIN);
-  // px/s along the trace. The t^14 term only kicks in near the end of the dial, so
-  // fully maxed the beam redraws the text dozens of times a second (no visible dimming).
+  // px/s along the trace. The t^14 term only kicks in near the end of the dial.
   const speedAt = a => { const t = norm(a); return 60 * Math.pow(90, t) + 100000 * Math.pow(t, 14); };
-  const intensity = () => 1 - 0.1 * norm(angle);      // slower beam dwells longer, so brighter
+  const intensity = () => 1 - 0.1 * norm(angle);
+  // 0 below ~93% of the dial, 1 from ~98%: the beam redraws so fast the text is simply solid.
+  const steadyAmt = () => reduce ? 1 : Math.min(1, Math.max(0, (norm(angle) - 0.93) / 0.05));
 
-  /* Text -> beam path. The path is a closed loop: after the last letter the
-     beam flies back (blanked) to where it started, then draws it all again. */
+  /* ---- fit the scope to the window ---- */
+  function scaleNow() {
+    if (compact.matches) return 1;
+    const s = Math.min((innerWidth - 2 * PAD) / DESIGN_W, (innerHeight - 2 * PAD) / DESIGN_H);
+    return Math.max(MIN_S, Math.min(MAX_S, s));
+  }
+
+  /* ---- text -> beam path (closed loop; the beam flies back, blanked, to the start) ---- */
   function build() {
     segs = []; total = 0;
     const sx = 0, sy = H / 2;
@@ -112,34 +123,42 @@
     }
   }
 
-  function resize() {
-    const r = screen.getBoundingClientRect();
-    const nw = Math.max(1, Math.floor(r.width)), nh = Math.max(1, Math.floor(r.height));
-    if (nw === W && nh === H) return;
+  function resize(force) {
+    const nsc = scaleNow();
+    const nw = screen.clientWidth, nh = screen.clientHeight;
+    if (!force && nw === W && nh === H && nsc === sc) return;
+    if (!nw || !nh) return;
     const frac = total ? d / total : 0;
-    W = nw; H = nh; dpr = Math.min(window.devicePixelRatio || 1, 2);
-    for (const c of [canvas, layer]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    W = nw; H = nh; sc = nsc; dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const k = dpr * sc;
+    for (const c of [canvas, layer]) { c.width = Math.round(W * k); c.height = Math.round(H * k); }
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    lctx.setTransform(k, 0, 0, k, 0, 0);
     for (const g of glows) {
-      g.c.width = Math.max(1, Math.round(W * dpr / g.f));
-      g.c.height = Math.max(1, Math.round(H * dpr / g.f));
+      g.c.width = Math.max(1, Math.round(W * k / g.f));
+      g.c.height = Math.max(1, Math.round(H * k / g.f));
       g.x = g.c.getContext('2d');
       g.x.imageSmoothingQuality = 'high';
     }
     build();
     d = frac * total;
-    chunks = reduce ? [{ a: 0, b: total, t: 0, i: 1 }] : [];
+    chunks = [];
   }
 
-  function render(now, sp) {
+  function render(now, st) {
     lctx.clearRect(0, 0, W, H);
     lctx.lineJoin = 'round'; lctx.lineCap = 'butt'; lctx.lineWidth = 2.8;
-    for (const c of chunks) {
-      const a = c.i * Math.exp(-(reduce ? 0 : (now - c.t) / 1000) / TAU);
-      if (a < 0.02) continue;
-      lctx.strokeStyle = `rgba(${TRACE},${a.toFixed(3)})`;
-      lctx.beginPath(); tracePath(lctx, c.a, c.b); lctx.stroke();
+    if (st < 1) {
+      for (const c of chunks) {
+        const a = (1 - st) * c.i * Math.exp(-((now - c.t) / 1000) / TAU);
+        if (a < 0.02) continue;
+        lctx.strokeStyle = `rgba(${TRACE},${a.toFixed(3)})`;
+        lctx.beginPath(); tracePath(lctx, c.a, c.b); lctx.stroke();
+      }
+    }
+    if (power && st > 0 && total > 0) {          // fully redrawn trace: one steady, even stroke
+      lctx.strokeStyle = `rgba(${TRACE},${(0.95 * st).toFixed(3)})`;
+      lctx.beginPath(); tracePath(lctx, 0, total); lctx.stroke();
     }
     for (const g of glows) {
       g.x.clearRect(0, 0, g.c.width, g.c.height);
@@ -152,8 +171,8 @@
     ctx.globalAlpha = 1;   ctx.globalCompositeOperation = 'source-over';
     ctx.drawImage(layer, 0, 0, W, H);
 
-    if (power && !reduce) {                       // the beam spot itself
-      const p = posAt(d), a = p.on ? 1 : 0.4;
+    if (power && st < 1) {                        // the beam spot itself
+      const p = posAt(d), a = (p.on ? 1 : 0.4) * (1 - st);
       const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 20);
       g.addColorStop(0, `rgba(240,248,255,${a})`);
       g.addColorStop(0.15, `rgba(130,190,255,${a * 0.85})`);
@@ -165,30 +184,34 @@
   }
 
   const readout = document.getElementById('readout');
-  const led = document.getElementById('led');
   let last = performance.now();
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    const sp = speedAt(angle);
-    if (power && !reduce && total > 0) {
-      const i = intensity();
-      let nd = d + sp * dt;
-      if (sp * dt >= total) {            // a whole redraw (or more) inside one frame
-        chunks = [{ a: 0, b: total, t: now, i }];
-        d = nd % total;
+    const sp = speedAt(angle), st = steadyAmt();
+    if (power && total > 0) {
+      if (st >= 1) {
+        chunks.length = 0;
+        d = (d + sp * dt) % total;
       } else {
-        if (nd >= total) { chunks.push({ a: d, b: total, t: now, i }); nd -= total; d = 0; }
-        chunks.push({ a: d, b: nd, t: now, i });
-        d = nd;
+        const i = intensity();
+        let nd = d + sp * dt;
+        if (sp * dt >= total) {            // a whole redraw (or more) inside one frame
+          chunks = [{ a: 0, b: total, t: now, i }];
+          d = nd % total;
+        } else {
+          if (nd >= total) { chunks.push({ a: d, b: total, t: now, i }); nd -= total; d = 0; }
+          chunks.push({ a: d, b: nd, t: now, i });
+          d = nd;
+        }
       }
     }
-    if (!reduce) while (chunks.length && (now - chunks[0].t) / 1000 > TAU * 3.7) chunks.shift();
+    while (chunks.length && (now - chunks[0].t) / 1000 > TAU * 3.7) chunks.shift();
     readout.textContent = power ? (sp >= 10000 ? Math.round(sp / 1000) + 'k' : Math.round(sp)) + ' px/s' : 'off';
-    render(now, sp);
+    render(now, st);
     requestAnimationFrame(frame);
   }
 
-  /* ---- main knob ---- */
+  /* ---- speed knob ---- */
   const knob = document.getElementById('knob');
   const wrap = document.getElementById('knobWrap');
   function setAngle(a) {
@@ -222,7 +245,6 @@
     else if (e.key === 'End') { setAngle(MAX); e.preventDefault(); }
   });
 
-  /* tick marks around the main knob */
   const ticks = document.getElementById('ticks');
   for (let i = 0; i <= 10; i++) {
     const t = document.createElement('i');
@@ -232,19 +254,19 @@
 
   /* SEC/DIV ring labels (decorative; the knob is parked on X-Y) */
   const ring = document.querySelector('.sec-ring');
-  ['X-Y', '.5 s', '10 ms', '.1 ms', '1 µs'].forEach((txt, i) => {
-    const a = (MIN + i * (MAX - MIN) / 4) * Math.PI / 180, R = 37;
+  ['X-Y', '.5 s', '10 ms', '.1 ms', '.05 µs'].forEach((txt, i) => {
+    const a = (MIN + i * (MAX - MIN) / 4) * Math.PI / 180, R = 46;
     const s = document.createElement('span');
     s.textContent = txt;
-    s.style.left = (25 + R * Math.sin(a)) + 'px';
-    s.style.top = (25 - R * Math.cos(a)) + 'px';
+    s.style.left = (31 + R * Math.sin(a)) + 'px';
+    s.style.top = (31 - R * Math.cos(a)) + 'px';
     if (i === 0) s.className = 'on';
     ring.appendChild(s);
   });
 
-  /* power button turns the beam off and on */
   const pbtn = document.getElementById('power');
   const pled = document.getElementById('pled');
+  const led = document.getElementById('led');
   pbtn.addEventListener('click', () => {
     power = !power;
     pbtn.setAttribute('aria-pressed', power);
@@ -252,8 +274,45 @@
     led.classList.toggle('on', power);
   });
 
+  /* ---- two coax cables: plugged into CH 1 and CH 2, hanging off the bottom of the page ---- */
+  const svg = document.getElementById('cables');
+  function drawCables() {
+    if (compact.matches) { svg.innerHTML = ''; return; }
+    const body = document.body.getBoundingClientRect();
+    const yEnd = body.height + 80;
+    let out = `<defs>
+      <radialGradient id="plugG" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#5a5a5e"/><stop offset=".55" stop-color="#1c1c1e"/><stop offset="1" stop-color="#060606"/></radialGradient>
+      <radialGradient id="bootG" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#3a3a3d"/><stop offset="1" stop-color="#070707"/></radialGradient>
+    </defs>`;
+    document.querySelectorAll('.bnc[data-cable]').forEach((j, i) => {
+      const r = j.getBoundingClientRect();
+      const x0 = r.left + r.width / 2 - body.left, y0 = r.top + r.height / 2 - body.top, R = r.width / 2;
+      const x1 = x0 + (i === 0 ? -1.7 : 1.1) * R, dy = yEnd - y0;
+      const dpath = `M${x0} ${y0} C${x0} ${y0 + dy * 0.3} ${x1} ${y0 + dy * 0.4} ${x1} ${yEnd}`;
+      const k = R / 26;
+      out += `<g style="filter:drop-shadow(0 ${3 * k}px ${4 * k}px rgba(0,0,0,.55))">
+        <path d="${dpath}" fill="none" stroke="#0b0b0c" stroke-width="${R * 0.56}" stroke-linecap="round"/>
+        <path d="${dpath}" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="${R * 0.1}" stroke-linecap="round" transform="translate(${-R * 0.13} 0)"/>
+        <circle cx="${x0}" cy="${y0}" r="${R * 1.08}" fill="url(#plugG)" stroke="#000" stroke-width="${k}"/>
+        <circle cx="${x0}" cy="${y0}" r="${R * 0.97}" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="${R * 0.12}" stroke-dasharray="${1.3 * k} ${1.3 * k}"/>
+        <circle cx="${x0}" cy="${y0}" r="${R * 0.62}" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="${k}"/>
+        <circle cx="${x0}" cy="${y0}" r="${R * 0.5}" fill="url(#bootG)" stroke="#000" stroke-width="${k}"/>
+      </g>`;
+    });
+    svg.innerHTML = out;
+  }
+
+  function fit() {
+    root.style.setProperty('--s', scaleNow());
+    resize(true);
+    drawCables();
+  }
+
   setAngle(angle);
-  new ResizeObserver(resize).observe(screen);
-  resize();
+  new ResizeObserver(() => resize(false)).observe(screen);
+  addEventListener('resize', fit);
+  compact.addEventListener('change', fit);
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   requestAnimationFrame(frame);
 })();
