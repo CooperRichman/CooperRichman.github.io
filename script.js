@@ -255,7 +255,7 @@
   /* SEC/DIV ring labels (decorative; the knob is parked on X-Y) */
   const ring = document.querySelector('.sec-ring');
   ['X-Y', '.5 s', '10 ms', '.1 ms', '.05 µs'].forEach((txt, i) => {
-    const a = (MIN + i * (MAX - MIN) / 4) * Math.PI / 180, R = 46;
+    const a = (MIN + i * (MAX - MIN) / 4) * Math.PI / 180, R = 47;
     const s = document.createElement('span');
     s.textContent = txt;
     s.style.left = (31 + R * Math.sin(a)) + 'px';

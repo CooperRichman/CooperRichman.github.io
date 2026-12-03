@@ -5,14 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cooper Richman</title>
   <link rel="stylesheet" href="style.css">
-  <link rel="icon" type="image/png" href="favicon.png">
 </head>
 <body>
   <div class="stage">
     <div class="scope">
       <header class="top-strip">
-        <span class="model">Tektronix 2213A</span>
-        <span class="spec">60 MHz Oscilloscope</span>
+        <span class="model">CR 2213A</span>
+        <span class="spec">60 MHz Dual Trace Oscilloscope</span>
         <span class="status"><i class="led on" id="led"></i>Beam <b id="readout">---</b></span>
       </header>
 
@@ -33,49 +32,99 @@
       </section>
 
       <section class="controls">
-        <!-- decorative knobs; every name is a control on the real 2213A -->
-        <div class="knobs" aria-hidden="true">
-          <div class="mini"><i style="--r:35deg"></i><span>Intensity</span></div>
-          <div class="mini"><i style="--r:-20deg"></i><span>Focus</span></div>
-          <div class="mini"><i style="--r:70deg"></i><span>Trace rotation</span></div>
-          <div class="mini"><b class="pb"></b><span>Beam find</span></div>
+        <!-- decorative panel, grouped like the real 2213A; every name is a control on that instrument -->
+        <div class="panel" aria-hidden="true">
+          <section class="box" style="--c:#4a4944">
+            <h3>Display</h3>
+            <div class="row">
+              <div class="mini"><i style="--r:35deg"></i><span>Intensity</span></div>
+              <div class="mini"><i style="--r:-20deg"></i><span>Focus</span></div>
+              <div class="mini"><i style="--r:70deg"></i><span>Trace rotation</span></div>
+              <div class="mini"><b class="pb"></b><span>Beam find</span></div>
+            </div>
+          </section>
 
-          <div class="mini"><i class="lg" style="--r:-30deg"></i><span>Ch 1 volts/div</span></div>
-          <div class="mini"><i style="--r:15deg"></i><span>Ch 1 position</span></div>
-          <div class="mini"><i style="--r:-55deg"></i><span>Ch 2 position</span></div>
-          <div class="mini"><i class="lg" style="--r:-30deg"></i><span>Ch 2 volts/div</span></div>
+          <section class="box" style="--c:#2c6a62">
+            <h3>Trigger</h3>
+            <div class="row">
+              <div class="mini"><i style="--r:-10deg"></i><span>Level</span></div>
+              <div class="mini"><i style="--r:-65deg"></i><span>Var holdoff</span></div>
+              <div class="stack">
+                <div class="segw"><small>Source</small><div class="seg"><b class="on">Int</b><b>Line</b><b>Ext</b></div></div>
+                <div class="segw"><small>Mode</small><div class="seg"><b>Norm</b><b class="on">P-P auto</b></div></div>
+              </div>
+            </div>
+          </section>
 
-          <div class="mini sec">
-            <div class="sec-wrap"><div class="sec-ring"></div><i class="lg" style="--r:-135deg"></i></div>
-            <span>Sec/div</span>
-          </div>
-          <div class="mini"><i style="--r:50deg"></i><span>Sec/div variable</span></div>
-          <div class="mini"><i style="--r:-75deg"></i><span>Delay time multiplier</span></div>
-          <div class="mini"><i style="--r:-10deg"></i><span>Trigger level</span></div>
+          <section class="box" style="--c:#2f5f9e">
+            <h3>Vertical</h3>
+            <div class="chs">
+              <div class="sub">
+                <h4>Ch 1</h4>
+                <div class="row">
+                  <div class="mini"><i class="lg" style="--r:-30deg"></i><span>Volts/div</span></div>
+                  <div class="mini"><i style="--r:15deg"></i><span>Position</span></div>
+                </div>
+                <div class="sw3"><div class="lbl"><span>AC</span><span>GND</span><span>DC</span></div><div class="track"><i style="--p:2"></i></div></div>
+              </div>
+              <div class="sub">
+                <h4>Ch 2</h4>
+                <div class="row">
+                  <div class="mini"><i class="lg" style="--r:-30deg"></i><span>Volts/div</span></div>
+                  <div class="mini"><i style="--r:-55deg"></i><span>Position</span></div>
+                </div>
+                <div class="sw3"><div class="lbl"><span>AC</span><span>GND</span><span>DC</span></div><div class="track"><i style="--p:2"></i></div></div>
+              </div>
+            </div>
+            <div class="modes">
+              <div class="segw"><small>Vertical mode</small><div class="seg"><b>Ch 1</b><b class="on">Both</b><b>Ch 2</b></div></div>
+              <div class="segw"><small>Both</small><div class="seg"><b>Add</b><b>Alt</b><b class="on">Chop</b></div></div>
+            </div>
+          </section>
+
+          <section class="box" style="--c:#b4531f">
+            <h3>Horizontal</h3>
+            <div class="hz">
+              <div class="mini sec">
+                <div class="sec-wrap"><div class="sec-ring"></div><i class="lg" style="--r:-135deg"></i></div>
+                <span>Sec/div</span>
+              </div>
+              <div class="hz-col">
+                <div class="mini"><i style="--r:50deg"></i><span>Sec/div variable</span></div>
+                <div class="mini"><i style="--r:40deg"></i><span>Position</span></div>
+              </div>
+            </div>
+            <div class="segw"><small>Horizontal mode</small><div class="seg"><b class="on">No dly</b><b>Intens</b><b>Dly’d</b></div></div>
+          </section>
         </div>
 
         <div class="lower">
           <!-- Replace the hrefs. Section links can be #anchors or page names; the two
                external ones open in a new tab. -->
-          <nav class="nav" aria-label="Site sections">
-            <a class="sq" href="#education"><span>Education</span></a>
-            <a class="sq" href="#experience"><span>Experience</span></a>
-            <a class="sq" href="#projects"><span>Projects</span></a>
-            <a class="sq" href="#travel"><span>Travel</span></a>
-            <a class="sq" href="#interests"><span>Interests</span></a>
-            <a class="sq" href="#contact"><span>Contact</span></a>
-            <a class="sq ext" href="https://www.linkedin.com/in/cooper-richman/" target="_blank" rel="noopener noreferrer"><span>LinkedIn</span></a>
-            <a class="sq ext" href="https://github.com/CooperRichman" target="_blank" rel="noopener noreferrer"><span>GitHub</span></a>
-          </nav>
+          <section class="box" style="--c:var(--red)">
+            <h3>Explore</h3>
+            <nav class="nav" aria-label="Site sections">
+              <a class="sq" href="#education"><span>Education</span></a>
+              <a class="sq" href="#experience"><span>Experience</span></a>
+              <a class="sq" href="#projects"><span>Projects</span></a>
+              <a class="sq" href="#travel"><span>Travel</span></a>
+              <a class="sq" href="#interests"><span>Interests</span></a>
+              <a class="sq" href="#contact"><span>Contact</span></a>
+              <a class="sq ext" href="https://www.linkedin.com/in/your-handle" target="_blank" rel="noopener noreferrer"><span>LinkedIn</span></a>
+              <a class="sq ext" href="https://github.com/your-handle" target="_blank" rel="noopener noreferrer"><span>GitHub</span></a>
+            </nav>
+          </section>
 
-          <div class="main-knob" id="knobWrap">
-            <div class="ticks" id="ticks" aria-hidden="true"></div>
-            <div class="knob" id="knob" role="slider" tabindex="0"
-                 aria-label="Beam speed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62"></div>
-            <span class="k-label slow" aria-hidden="true">Slow</span>
-            <span class="k-label fast" aria-hidden="true">Fast</span>
-            <span class="k-title" aria-hidden="true">Beam speed</span>
-          </div>
+          <section class="box speed" style="--c:#4a4944">
+            <h3>Beam speed</h3>
+            <div class="main-knob" id="knobWrap">
+              <div class="ticks" id="ticks" aria-hidden="true"></div>
+              <div class="knob" id="knob" role="slider" tabindex="0"
+                   aria-label="Beam speed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62"></div>
+              <span class="k-label slow" aria-hidden="true">Slow</span>
+              <span class="k-label fast" aria-hidden="true">Fast</span>
+            </div>
+          </section>
         </div>
       </section>
 
