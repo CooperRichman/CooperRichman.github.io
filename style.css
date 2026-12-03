@@ -11,6 +11,7 @@
   --ink: #23221f;
   --dark: #1a1916;
   --accent: #9c3412;
+  --red: #b30000;
   --btn-hi: #e9e5d8;
   --btn-lo: #b8b3a2;
   --scr: 110, 170, 255;   /* screen blue: graticule (trace color is TRACE in script.js) */
@@ -43,7 +44,7 @@ body {
   display: flex; align-items: center; gap: 16px; padding: 0 22px;
   font-size: 11px; letter-spacing: .06em; border-bottom: 2px solid var(--edge);
 }
-.model { background: var(--dark); color: var(--panel-hi); padding: 3px 9px; font-weight: 700; letter-spacing: .1em; }
+.model { background: var(--red); color: var(--panel-hi); padding: 3px 9px; font-weight: 700; letter-spacing: .1em; }
 .status { margin-left: auto; display: flex; align-items: center; gap: 8px; font-family: ui-monospace, Menlo, Consolas, monospace; }
 .status b { font-weight: 600; display: inline-block; min-width: 10ch; }
 .led {
