@@ -11,7 +11,7 @@
   --ink: #23221f;
   --dark: #1a1916;
   --accent: #9c3412;
-  --red: #b3261e;          /* CR 2213A badge color: change this hex */
+  --red: #b30000;          /* CR 2213A badge color: change this hex */
   --btn-hi: #e9e5d8;
   --btn-lo: #b8b3a2;
   --scr: 110, 170, 255;   /* screen blue: graticule (trace color is TRACE in script.js) */
