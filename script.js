@@ -34,10 +34,10 @@
   ];
 
   const MIN = -135, MAX = 135;
-  const TRACE = '150,205,255';   // trace color (r,g,b). Green would be '150,255,195'.
+  const TRACE = '240,251,255';   // trace color (r,g,b)
   const BLANK = 0.1;             // blanked moves cost this fraction of a lit move
   const TAU = 0.5;               // phosphor decay time constant, seconds
-  const DESIGN_W = 1520, DESIGN_H = 780, PAD = 14, MIN_S = 0.62, MAX_S = 2.2;
+  const DESIGN_W = 1600, DESIGN_H = 720, PAD = 14, MIN_S = 0.4, MAX_S = 2.2;
 
   const root = document.documentElement;
   const screen = document.getElementById('screen');
@@ -47,10 +47,36 @@
   const lctx = layer.getContext('2d');
   const glows = [4, 12].map(f => ({ f, c: document.createElement('canvas') }));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const compact = matchMedia('(max-width: 900px)');
 
   let W = 0, H = 0, dpr = 1, sc = 1, segs = [], total = 0, d = 0, chunks = [], power = true;
-  let angle = MIN + 0.62 * (MAX - MIN);
+  let angle = MIN + 0.62 * (MAX - MIN);        // beam speed dial
+
+  /* X-Y front panel. Only the controls that matter in X-Y mode do anything:
+     CH1 volts/div = horizontal size, CH2 volts/div = vertical size,
+     horizontal position / CH2 position = move the display, CH2 invert = flip,
+     input GND collapses that axis, intensity, focus, trace rotation, beam find. */
+  const panel = { intensity: 60, focus: 10, rot: 0, ch1v: 0, ch2v: 0, hpos: 0, ch2pos: 0, gnd1: false, gnd2: false, invert: false, beamFind: false };
+  const n135 = a => (a + 135) / 270;
+  function xf() {                                  // current display transform
+    const bf = panel.beamFind;
+    let gx = Math.pow(2, -panel.ch1v / 90), gy = Math.pow(2, -panel.ch2v / 90);
+    if (bf) { gx = Math.min(gx, 0.6); gy = Math.min(gy, 0.6); }
+    if (panel.gnd1) gx = 0;
+    if (panel.gnd2) gy = 0;
+    if (panel.invert) gy = -gy;
+    const k = bf ? 0.2 : 1, th = panel.rot / 135 * 6 * Math.PI / 180;
+    return { gx, gy, c: Math.cos(th), s: Math.sin(th), ox: panel.hpos / 135 * 0.5 * W * k, oy: -panel.ch2pos / 135 * 0.5 * H * k };
+  }
+  let X = xf();
+  function T(x, y) {
+    const ux = (x - W / 2) * X.gx, uy = (y - H / 2) * X.gy;
+    return [W / 2 + ux * X.c - uy * X.s + X.ox, H / 2 + ux * X.s + uy * X.c + X.oy];
+  }
+  const defocus = () => Math.min(1, Math.abs(panel.focus - 10) / 125);
+  const level = () => {
+    const i = 0.08 + 0.92 * Math.pow(n135(panel.intensity), 0.9);
+    return Math.max(panel.beamFind ? 0.9 : 0, i) * (1 - 0.5 * defocus());
+  };
 
   const norm = a => (a - MIN) / (MAX - MIN);
   // px/s along the trace. The t^14 term only kicks in near the end of the dial.
@@ -61,7 +87,6 @@
 
   /* ---- fit the scope to the window ---- */
   function scaleNow() {
-    if (compact.matches) return 1;
     const s = Math.min((innerWidth - 2 * PAD) / DESIGN_W, (innerHeight - 2 * PAD) / DESIGN_H);
     return Math.max(MIN_S, Math.min(MAX_S, s));
   }
@@ -107,7 +132,8 @@
     if (!segs.length) return { x: 0, y: H / 2, on: false };
     const s = segs[indexAt(p)];
     const t = Math.min(1, Math.max(0, (p - s.start) / s.cost));
-    return { x: s.x0 + (s.x1 - s.x0) * t, y: s.y0 + (s.y1 - s.y0) * t, on: s.on };
+    const [x, y] = T(s.x0 + (s.x1 - s.x0) * t, s.y0 + (s.y1 - s.y0) * t);
+    return { x, y, on: s.on };
   }
   function tracePath(g, a, b) {
     let lx = NaN, ly = NaN;
@@ -116,8 +142,8 @@
       if (s.start >= b) break;
       if (!s.on) continue;
       const t0 = Math.max(0, (a - s.start) / s.cost), t1 = Math.min(1, (b - s.start) / s.cost);
-      const x0 = s.x0 + (s.x1 - s.x0) * t0, y0 = s.y0 + (s.y1 - s.y0) * t0;
-      const x1 = s.x0 + (s.x1 - s.x0) * t1, y1 = s.y0 + (s.y1 - s.y0) * t1;
+      const [x0, y0] = T(s.x0 + (s.x1 - s.x0) * t0, s.y0 + (s.y1 - s.y0) * t0);
+      const [x1, y1] = T(s.x0 + (s.x1 - s.x0) * t1, s.y0 + (s.y1 - s.y0) * t1);
       if (Math.abs(x0 - lx) > 0.01 || Math.abs(y0 - ly) > 0.01) g.moveTo(x0, y0);
       g.lineTo(x1, y1); lx = x1; ly = y1;
     }
@@ -147,17 +173,20 @@
 
   function render(now, st) {
     lctx.clearRect(0, 0, W, H);
-    lctx.lineJoin = 'round'; lctx.lineCap = 'butt'; lctx.lineWidth = 2.8;
-    if (st < 1) {
+    X = xf();
+    const m = level();
+    lctx.lineJoin = 'round'; lctx.lineCap = 'butt'; lctx.lineWidth = 2.8 + 5 * defocus();
+    const dot = X.gx === 0 && X.gy === 0;
+    if (st < 1 && !dot) {
       for (const c of chunks) {
-        const a = (1 - st) * c.i * Math.exp(-((now - c.t) / 1000) / TAU);
+        const a = m * (1 - st) * c.i * Math.exp(-((now - c.t) / 1000) / TAU);
         if (a < 0.02) continue;
         lctx.strokeStyle = `rgba(${TRACE},${a.toFixed(3)})`;
         lctx.beginPath(); tracePath(lctx, c.a, c.b); lctx.stroke();
       }
     }
-    if (power && st > 0 && total > 0) {          // fully redrawn trace: one steady, even stroke
-      lctx.strokeStyle = `rgba(${TRACE},${(0.95 * st).toFixed(3)})`;
+    if (power && st > 0 && total > 0 && !dot) {  // fully redrawn trace: one steady, even stroke
+      lctx.strokeStyle = `rgba(${TRACE},${(0.95 * st * m).toFixed(3)})`;
       lctx.beginPath(); tracePath(lctx, 0, total); lctx.stroke();
     }
     for (const g of glows) {
@@ -171,12 +200,17 @@
     ctx.globalAlpha = 1;   ctx.globalCompositeOperation = 'source-over';
     ctx.drawImage(layer, 0, 0, W, H);
 
-    if (power && st < 1) {                        // the beam spot itself
-      const p = posAt(d), a = (p.on ? 1 : 0.4) * (1 - st);
+    if (power && dot) {                           // both inputs grounded: a lone dot
+      const [x, y] = T(W / 2, H / 2);
+      const g = ctx.createRadialGradient(x, y, 0, x, y, 16);
+      g.addColorStop(0, `rgba(10,30,60,${m})`); g.addColorStop(1, 'rgba(10,30,60,0)');
+      ctx.fillStyle = g; ctx.fillRect(x - 16, y - 16, 32, 32);
+    } else if (power && st < 1) {                 // the beam spot itself
+      const p = posAt(d), a = m * (p.on ? 1 : 0.4) * (1 - st);
       const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 20);
-      g.addColorStop(0, `rgba(240,248,255,${a})`);
-      g.addColorStop(0.15, `rgba(130,190,255,${a * 0.85})`);
-      g.addColorStop(1, 'rgba(50,120,255,0)');
+      g.addColorStop(0, `rgba(255,255,255,${a})`);
+      g.addColorStop(0.15, `rgba(200,245,255,${a * 0.85})`);
+      g.addColorStop(1, 'rgba(120,230,255,0)');
       ctx.globalCompositeOperation = 'lighter';
       ctx.fillStyle = g; ctx.fillRect(p.x - 20, p.y - 20, 40, 40);
       ctx.globalCompositeOperation = 'source-over';
@@ -211,40 +245,51 @@
     requestAnimationFrame(frame);
   }
 
-  /* ---- speed knob ---- */
-  const knob = document.getElementById('knob');
-  const wrap = document.getElementById('knobWrap');
-  function setAngle(a) {
-    angle = Math.max(MIN, Math.min(MAX, a));
-    knob.style.transform = `rotate(${angle}deg)`;
-    knob.setAttribute('aria-valuenow', Math.round(norm(angle) * 100));
+  /* ---- knobs: every [data-knob] turns; only some drive the display ---- */
+  const root_ = document.getElementById('scope');
+  const knobAngles = {};
+  const knobEls = {};
+  function setKnob(name, a) {
+    const el = knobEls[name]; if (!el) return;
+    a = Math.max(MIN, Math.min(MAX, a));
+    knobAngles[name] = a;
+    el.style.setProperty('--r', a + 'deg');
+    el.setAttribute('aria-valuenow', Math.round(norm(a) * 100));
+    if (name === 'beam') angle = a;
+    else if (name in panel) panel[name] = a;
   }
-  const pointerAngle = e => {
-    const r = wrap.getBoundingClientRect();
-    return Math.atan2(e.clientX - (r.left + r.width / 2), -(e.clientY - (r.top + r.height / 2))) * 180 / Math.PI;
-  };
-  let lastPA = null;
-  knob.addEventListener('pointerdown', e => { knob.setPointerCapture(e.pointerId); lastPA = pointerAngle(e); e.preventDefault(); });
-  knob.addEventListener('pointermove', e => {
-    if (lastPA === null) return;
-    const cur = pointerAngle(e);
-    let delta = cur - lastPA;
-    if (delta > 180) delta -= 360;
-    if (delta < -180) delta += 360;
-    lastPA = cur;
-    setAngle(angle + delta);
-  });
-  const release = () => { lastPA = null; };
-  knob.addEventListener('pointerup', release);
-  knob.addEventListener('pointercancel', release);
-  knob.addEventListener('wheel', e => { e.preventDefault(); setAngle(angle - e.deltaY * 0.15); }, { passive: false });
-  knob.addEventListener('keydown', e => {
-    const step = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5, PageUp: 25, PageDown: -25 }[e.key];
-    if (step) { setAngle(angle + step); e.preventDefault(); }
-    else if (e.key === 'Home') { setAngle(MIN); e.preventDefault(); }
-    else if (e.key === 'End') { setAngle(MAX); e.preventDefault(); }
+  document.querySelectorAll('[data-knob]').forEach(el => {
+    const name = el.dataset.knob;
+    knobEls[name] = el;
+    let lastPA = null;
+    const pa = e => {
+      const r = el.getBoundingClientRect();
+      return Math.atan2(e.clientX - (r.left + r.width / 2), -(e.clientY - (r.top + r.height / 2))) * 180 / Math.PI;
+    };
+    el.addEventListener('pointerdown', e => { el.setPointerCapture(e.pointerId); lastPA = pa(e); e.preventDefault(); });
+    el.addEventListener('pointermove', e => {
+      if (lastPA === null) return;
+      const cur = pa(e);
+      let delta = cur - lastPA;
+      if (delta > 180) delta -= 360;
+      if (delta < -180) delta += 360;
+      lastPA = cur;
+      setKnob(name, knobAngles[name] + delta);
+    });
+    const release = () => { lastPA = null; };
+    el.addEventListener('pointerup', release);
+    el.addEventListener('pointercancel', release);
+    el.addEventListener('wheel', e => { e.preventDefault(); setKnob(name, knobAngles[name] - e.deltaY * 0.15); }, { passive: false });
+    el.addEventListener('keydown', e => {
+      const step = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5, PageUp: 25, PageDown: -25 }[e.key];
+      if (step) { setKnob(name, knobAngles[name] + step); e.preventDefault(); }
+      else if (e.key === 'Home') { setKnob(name, MIN); e.preventDefault(); }
+      else if (e.key === 'End') { setKnob(name, MAX); e.preventDefault(); }
+    });
+    setKnob(name, name === 'beam' ? MIN + 0.62 * (MAX - MIN) : +el.dataset.a || 0);
   });
 
+  /* tick marks around the beam speed dial */
   const ticks = document.getElementById('ticks');
   for (let i = 0; i <= 10; i++) {
     const t = document.createElement('i');
@@ -252,21 +297,37 @@
     ticks.appendChild(t);
   }
 
-  /* SEC/DIV ring labels (decorative; the knob is parked on X-Y) */
-  const ring = document.querySelector('.sec-ring');
-  ['X-Y', '.5 s', '10 ms', '.1 ms', '.05 µs'].forEach((txt, i) => {
-    const a = (MIN + i * (MAX - MIN) / 4) * Math.PI / 180, R = 47;
-    const s = document.createElement('span');
-    s.textContent = txt;
-    s.style.left = (31 + R * Math.sin(a)) + 'px';
-    s.style.top = (31 - R * Math.cos(a)) + 'px';
-    if (i === 0) s.className = 'on';
-    ring.appendChild(s);
+  /* ---- switches (click to cycle), latching buttons, beam find, power ---- */
+  document.querySelectorAll('[data-sw]').forEach(b => {
+    const n = +b.dataset.n; let p = +b.dataset.p;
+    const apply = () => {
+      b.style.setProperty('--p', p);
+      if (b.dataset.sw === 'gnd1') panel.gnd1 = p === 1;
+      if (b.dataset.sw === 'gnd2') panel.gnd2 = p === 1;
+    };
+    b.addEventListener('click', () => { p = (p + 1) % n; apply(); });
+    apply();
+  });
+  document.querySelectorAll('[data-toggle]').forEach(b => {
+    b.addEventListener('click', () => {
+      const on = !b.classList.contains('on');
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on);
+      if (b.dataset.toggle === 'invert') panel.invert = on;
+    });
+  });
+  document.querySelectorAll('[data-hold]').forEach(b => {
+    const set = v => { b.classList.toggle('on', v); if (b.dataset.hold === 'beamfind') panel.beamFind = v; };
+    b.addEventListener('pointerdown', e => { b.setPointerCapture(e.pointerId); set(true); });
+    ['pointerup', 'pointercancel', 'blur'].forEach(ev => b.addEventListener(ev, () => set(false)));
+    b.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { set(true); e.preventDefault(); } });
+    b.addEventListener('keyup', () => set(false));
   });
 
   const pbtn = document.getElementById('power');
   const pled = document.getElementById('pled');
   const led = document.getElementById('led');
+  led.classList.add('on');
   pbtn.addEventListener('click', () => {
     power = !power;
     pbtn.setAttribute('aria-pressed', power);
@@ -277,7 +338,6 @@
   /* ---- two coax cables: plugged into CH 1 and CH 2, hanging off the bottom of the page ---- */
   const svg = document.getElementById('cables');
   function drawCables() {
-    if (compact.matches) { svg.innerHTML = ''; return; }
     const body = document.body.getBoundingClientRect();
     const yEnd = body.height + 80;
     let out = `<defs>
@@ -308,10 +368,8 @@
     drawCables();
   }
 
-  setAngle(angle);
   new ResizeObserver(() => resize(false)).observe(screen);
   addEventListener('resize', fit);
-  compact.addEventListener('change', fit);
   fit();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   requestAnimationFrame(frame);
