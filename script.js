@@ -68,6 +68,7 @@
     return { gx, gy, c: Math.cos(th), s: Math.sin(th), ox: panel.hpos / 135 * 0.5 * W * k, oy: -panel.ch2pos / 135 * 0.5 * H * k };
   }
   let X = xf();
+  let fade = 1;                                    // phosphor glow of the steady trace; dies away after power off
   function T(x, y) {
     const ux = (x - W / 2) * X.gx, uy = (y - H / 2) * X.gy;
     return [W / 2 + ux * X.c - uy * X.s + X.ox, H / 2 + ux * X.s + uy * X.c + X.oy];
@@ -185,8 +186,8 @@
         lctx.beginPath(); tracePath(lctx, c.a, c.b); lctx.stroke();
       }
     }
-    if (power && st > 0 && total > 0 && !dot) {  // fully redrawn trace: one steady, even stroke
-      lctx.strokeStyle = `rgba(${TRACE},${(0.95 * st * m).toFixed(3)})`;
+    if (fade > 0.01 && st > 0 && total > 0 && !dot) {  // fully redrawn trace: one steady, even stroke
+      lctx.strokeStyle = `rgba(${TRACE},${(0.95 * st * m * fade).toFixed(3)})`;
       lctx.beginPath(); tracePath(lctx, 0, total); lctx.stroke();
     }
     for (const g of glows) {
@@ -200,10 +201,10 @@
     ctx.globalAlpha = 1;   ctx.globalCompositeOperation = 'source-over';
     ctx.drawImage(layer, 0, 0, W, H);
 
-    if (power && dot) {                           // both inputs grounded: a lone dot
+    if (fade > 0.01 && dot) {                     // both inputs grounded: a lone dot
       const [x, y] = T(W / 2, H / 2);
       const g = ctx.createRadialGradient(x, y, 0, x, y, 16);
-      g.addColorStop(0, `rgba(10,30,60,${m})`); g.addColorStop(1, 'rgba(10,30,60,0)');
+      g.addColorStop(0, `rgba(10,30,60,${m * fade})`); g.addColorStop(1, 'rgba(10,30,60,0)');
       ctx.fillStyle = g; ctx.fillRect(x - 16, y - 16, 32, 32);
     } else if (power && st < 1) {                 // the beam spot itself
       const p = posAt(d), a = m * (p.on ? 1 : 0.4) * (1 - st);
@@ -240,6 +241,7 @@
       }
     }
     while (chunks.length && (now - chunks[0].t) / 1000 > TAU * 3.7) chunks.shift();
+    fade = power ? Math.min(1, fade + dt * 10) : fade * Math.exp(-dt / TAU);
     readout.textContent = power ? (sp >= 10000 ? Math.round(sp / 1000) + 'k' : Math.round(sp)) + ' px/s' : 'off';
     render(now, st);
     requestAnimationFrame(frame);
@@ -302,6 +304,7 @@
     const n = +b.dataset.n; let p = +b.dataset.p;
     const apply = () => {
       b.style.setProperty('--p', p);
+      b.dataset.pos = p;
       if (b.dataset.sw === 'gnd1') panel.gnd1 = p === 1;
       if (b.dataset.sw === 'gnd2') panel.gnd2 = p === 1;
     };
