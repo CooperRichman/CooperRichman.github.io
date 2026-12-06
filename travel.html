@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Travel · Cooper Richman</title>
+  <link rel="stylesheet" href="travel.css">
+</head>
+<body>
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <canvas id="globe" role="img" aria-label="A rotating globe. The countries I have visited are lit up in gold."></canvas>
+  <div id="bubbles"></div>
+
+  <header class="bar">
+    <a class="back" href="index.html">← Scope</a>
+    <h1>Places I’ve been <small id="count"></small></h1>
+  </header>
+
+  <aside class="places" aria-label="Countries visited">
+    <h2>Visited</h2>
+    <ul id="list"></ul>
+  </aside>
+
+  <p class="hint">Drag to spin · scroll to zoom · click a bubble or a lit country for photos</p>
+  <div id="tip" class="tip" role="status"></div>
+
+  <dialog id="gallery" aria-labelledby="gTitle">
+    <form method="dialog"><button class="x" aria-label="Close photos">✕</button></form>
+    <h2 id="gTitle"></h2>
+    <figure>
+      <img id="gImg" alt="">
+      <figcaption id="gCap"></figcaption>
+    </figure>
+    <div class="gnav">
+      <button type="button" id="gPrev" aria-label="Previous photo">‹</button>
+      <span id="gNum"></span>
+      <button type="button" id="gNext" aria-label="Next photo">›</button>
+    </div>
+    <a id="gAlbum" target="_blank" rel="noopener noreferrer" hidden>Open full album ↗</a>
+  </dialog>
+
+  <script src="globe-data.js"></script>
+  <script src="travel.js"></script>
+</body>
+</html>
