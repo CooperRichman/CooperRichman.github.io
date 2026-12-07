@@ -8,36 +8,53 @@
 </head>
 <body>
   <canvas id="stars" aria-hidden="true"></canvas>
-  <canvas id="globe" role="img" aria-label="A rotating globe. The countries I have visited are lit up in gold."></canvas>
-  <div id="bubbles"></div>
+  <canvas id="globe" role="img" aria-label="A rotating globe. Countries I have visited are lit gold, countries I plan to visit are lit blue."></canvas>
+  <div id="pins"></div>
 
   <header class="bar">
     <a class="back" href="index.html">← Scope</a>
     <h1>Places I’ve been <small id="count"></small></h1>
+    <div class="tools">
+      <button type="button" id="btnExport" class="tool">Back up</button>
+      <button type="button" id="btnImport" class="tool">Restore</button>
+      <input type="file" id="fileImport" accept="application/json,.json" hidden>
+    </div>
   </header>
 
-  <aside class="places" aria-label="Countries visited">
-    <h2>Visited</h2>
-    <ul id="list"></ul>
+  <aside class="places left" aria-label="Countries visited">
+    <h2>Visited <span id="cV"></span></h2>
+    <form class="add" id="addV" autocomplete="off">
+      <input list="countryNames" placeholder="Add a country…" aria-label="Add a country you have visited">
+      <button aria-label="Add to visited">+</button>
+      <div class="coords" hidden>
+        <span>Not on the map. Enter its position:</span>
+        <input type="number" step="any" placeholder="lat" aria-label="Latitude">
+        <input type="number" step="any" placeholder="lon" aria-label="Longitude">
+      </div>
+    </form>
+    <ul id="listV"></ul>
   </aside>
 
-  <p class="hint">Drag to spin · scroll to zoom · click a bubble or a lit country for photos</p>
-  <div id="tip" class="tip" role="status"></div>
+  <aside class="places right" aria-label="Countries I want to visit">
+    <h2>Want to visit <span id="cW"></span></h2>
+    <form class="add" id="addW" autocomplete="off">
+      <input list="countryNames" placeholder="Pin a country…" aria-label="Pin a country you want to visit">
+      <button aria-label="Add to wish list">+</button>
+      <div class="coords" hidden>
+        <span>Not on the map. Enter its position:</span>
+        <input type="number" step="any" placeholder="lat" aria-label="Latitude">
+        <input type="number" step="any" placeholder="lon" aria-label="Longitude">
+      </div>
+    </form>
+    <ul id="listW"></ul>
+  </aside>
+  <datalist id="countryNames"></datalist>
 
-  <dialog id="gallery" aria-labelledby="gTitle">
-    <form method="dialog"><button class="x" aria-label="Close photos">✕</button></form>
-    <h2 id="gTitle"></h2>
-    <figure>
-      <img id="gImg" alt="">
-      <figcaption id="gCap"></figcaption>
-    </figure>
-    <div class="gnav">
-      <button type="button" id="gPrev" aria-label="Previous photo">‹</button>
-      <span id="gNum"></span>
-      <button type="button" id="gNext" aria-label="Next photo">›</button>
-    </div>
-    <a id="gAlbum" target="_blank" rel="noopener noreferrer" hidden>Open full album ↗</a>
-  </dialog>
+  <p class="hint">Drag to spin · scroll to zoom · click a pin or a lit country to open it</p>
+  <div id="tip" class="tip" role="status"></div>
+  <div id="toast" class="toast" role="status"></div>
+
+  <dialog id="panel" aria-labelledby="pTitle"></dialog>
 
   <script src="globe-data.js"></script>
   <script src="travel.js"></script>
