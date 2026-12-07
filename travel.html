@@ -24,7 +24,7 @@
   <aside class="places left" aria-label="Countries visited">
     <h2>Visited <span id="cV"></span></h2>
     <form class="add" id="addV" autocomplete="off">
-      <input list="countryNames" placeholder="Add a country…" aria-label="Add a country you have visited">
+      <input placeholder="Add a country…" aria-label="Add a country you have visited">
       <button aria-label="Add to visited">+</button>
       <div class="coords" hidden>
         <span>Not on the map. Enter its position:</span>
@@ -38,7 +38,7 @@
   <aside class="places right" aria-label="Countries I want to visit">
     <h2>Want to visit <span id="cW"></span></h2>
     <form class="add" id="addW" autocomplete="off">
-      <input list="countryNames" placeholder="Pin a country…" aria-label="Pin a country you want to visit">
+      <input placeholder="Pin a country…" aria-label="Pin a country you want to visit">
       <button aria-label="Add to wish list">+</button>
       <div class="coords" hidden>
         <span>Not on the map. Enter its position:</span>
@@ -48,7 +48,6 @@
     </form>
     <ul id="listW"></ul>
   </aside>
-  <datalist id="countryNames"></datalist>
 
   <p class="hint">Drag to spin · scroll to zoom · click a pin or a lit country to open it</p>
   <div id="tip" class="tip" role="status"></div>

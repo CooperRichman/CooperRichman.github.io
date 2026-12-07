@@ -1,7 +1,9 @@
 (() => {
   'use strict';
   const G = window.GeoLib;
-  const $ = s => document.querySelector(s);
+  const $ = s => document.querySelector(s) || document.createElement('div');   // a missing element never stops the globe
+  const fail = e => { console.error(e); const t = document.getElementById('toast'); if (t) { t.textContent = 'Something went wrong: ' + (e && e.message || e); t.classList.add('show'); } };
+  if (!G) { document.body.insertAdjacentHTML('beforeend', '<p style="position:fixed;inset:40% 0 auto;text-align:center;color:#ffd36b">globe-data.js did not load. Make sure it sits next to travel.html.</p>'); return; }
 
   /* =====================================================================
      DATA. Everything you add in the page is saved in this browser (IndexedDB).
@@ -52,7 +54,21 @@
   const key = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, '').trim();
   const byName = new Map(G.countries.map(f => [key(f.properties.name), f]));
   const findCountry = n => byName.get(key(n)) || byName.get(key(ALIASES[key(n)] || ''));
-  $('#countryNames').append(...G.countries.map(f => f.properties.name).sort().map(n => { const o = document.createElement('option'); o.value = n; return o; }));
+
+const ISO2 = {"004":"af","008":"al","010":"aq","012":"dz","016":"as","020":"ad","024":"ao","028":"ag","031":"az","032":"ar","036":"au","040":"at","044":"bs","048":"bh","050":"bd","051":"am","052":"bb","056":"be","060":"bm","064":"bt","068":"bo","070":"ba","072":"bw","076":"br","084":"bz","086":"io","090":"sb","092":"vg","096":"bn","100":"bg","104":"mm","108":"bi","112":"by","116":"kh","120":"cm","124":"ca","132":"cv","136":"ky","140":"cf","144":"lk","148":"td","152":"cl","156":"cn","158":"tw","170":"co","174":"km","178":"cg","180":"cd","188":"cr","191":"hr","192":"cu","196":"cy","203":"cz","204":"bj","208":"dk","212":"dm","214":"do","218":"ec","222":"sv","226":"gq","231":"et","232":"er","233":"ee","234":"fo","238":"fk","239":"gs","242":"fj","246":"fi","248":"ax","250":"fr","258":"pf","260":"tf","262":"dj","266":"ga","268":"ge","270":"gm","275":"ps","276":"de","288":"gh","296":"ki","300":"gr","304":"gl","308":"gd","316":"gu","320":"gt","324":"gn","328":"gy","332":"ht","334":"hm","336":"va","340":"hn","344":"hk","348":"hu","352":"is","356":"in","360":"id","364":"ir","368":"iq","372":"ie","376":"il","380":"it","384":"ci","388":"jm","392":"jp","398":"kz","400":"jo","404":"ke","408":"kp","410":"kr","414":"kw","417":"kg","418":"la","422":"lb","426":"ls","428":"lv","430":"lr","434":"ly","438":"li","440":"lt","442":"lu","446":"mo","450":"mg","454":"mw","458":"my","462":"mv","466":"ml","470":"mt","478":"mr","480":"mu","484":"mx","492":"mc","496":"mn","498":"md","499":"me","500":"ms","504":"ma","508":"mz","512":"om","516":"na","520":"nr","524":"np","528":"nl","531":"cw","533":"aw","534":"sx","540":"nc","548":"vu","554":"nz","558":"ni","562":"ne","566":"ng","570":"nu","574":"nf","578":"no","580":"mp","583":"fm","584":"mh","585":"pw","586":"pk","591":"pa","598":"pg","600":"py","604":"pe","608":"ph","612":"pn","616":"pl","620":"pt","624":"gw","626":"tl","630":"pr","634":"qa","642":"ro","643":"ru","646":"rw","652":"bl","654":"sh","659":"kn","660":"ai","662":"lc","663":"mf","666":"pm","670":"vc","674":"sm","678":"st","682":"sa","686":"sn","688":"rs","690":"sc","694":"sl","702":"sg","703":"sk","704":"vn","705":"si","706":"so","710":"za","716":"zw","724":"es","728":"ss","729":"sd","732":"eh","740":"sr","748":"sz","752":"se","756":"ch","760":"sy","762":"tj","764":"th","768":"tg","776":"to","780":"tt","784":"ae","788":"tn","792":"tr","795":"tm","796":"tc","800":"ug","804":"ua","807":"mk","818":"eg","826":"gb","831":"gg","832":"je","833":"im","834":"tz","840":"us","850":"vi","854":"bf","858":"uy","860":"uz","862":"ve","876":"wf","882":"ws","887":"ye","894":"zm"};
+  const FLAG_BY_NAME = { 'Kosovo': 'xk', 'Somaliland': 'so', 'N. Cyprus': 'cy' };
+  function flagCode(name) {
+    const f = findCountry(name); if (!f) return '';
+    return FLAG_BY_NAME[f.properties.name] || ISO2[f.id] || '';
+  }
+  function flagEl(name) {                                  // real flag image (works on Windows too); hides itself if it can't load
+    const c = flagCode(name), im = document.createElement('img');
+    im.className = 'flag'; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
+    if (!c) { im.style.visibility = 'hidden'; return im; }
+    im.src = 'https://flagcdn.com/w40/' + c + '.png'; im.srcset = 'https://flagcdn.com/w80/' + c + '.png 2x';
+    im.addEventListener('error', () => { im.style.visibility = 'hidden'; });
+    return im;
+  }
 
   function anchorOf(f) {                       // middle of the biggest piece (so Alaska/Hawaii don't drag the USA west)
     const g = f.geometry;
@@ -237,7 +253,7 @@
       }
       for (const p of arr.slice().sort((a, b) => a.name.localeCompare(b.name))) {
         const li = document.createElement('li'), b = document.createElement('button');
-        b.type = 'button'; b.textContent = p.name;
+        b.type = 'button'; b.append(flagEl(p.name), p.name);
         b.addEventListener('click', () => flyTo(p, () => openPanel(p)));
         li.appendChild(b); ul.appendChild(li);
       }
@@ -273,16 +289,51 @@
     Object.assign(p, { photos: [], people: [], album: '' }); state.visited.push(p);
     save(); refreshAll(); flyTo(p, () => openPanel(p));
   }
+  /* suggestions while typing: flag + name, arrow keys / Enter / click */
+  const SUG_ALL = G.countries.map(f => f.properties.name).sort();
+  const ALIAS_LIST = Object.entries(ALIASES).map(([a, target]) => [a, byName.get(key(target))]).filter(x => x[1]);
+  function suggest(q) {
+    q = key(q); if (!q) return [];
+    const out = [], seen = new Set(), add = (name, rank) => { if (!seen.has(name)) { seen.add(name); out.push([rank, name]); } };
+    for (const n of SUG_ALL) { const k = key(n); if (k.startsWith(q)) add(n, 0); else if (k.split(' ').some(w => w.startsWith(q))) add(n, 1); else if (k.includes(q)) add(n, 2); }
+    for (const [a, f] of ALIAS_LIST) if (a.startsWith(q)) add(f.properties.name, 1);
+    return out.sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1])).slice(0, 8).map(x => x[1]);
+  }
   for (const [id, kind] of [['#addV', 'visited'], ['#addW', 'wish']]) {
-    const form = $(id), input = form.querySelector('input'), coords = form.querySelector('.coords'), [la, lo] = coords.querySelectorAll('input');
-    form.addEventListener('submit', e => {
-      e.preventDefault();
+    const form = $(id), input = form.querySelector('input'), coords = form.querySelector('.coords');
+    if (!input || !coords) continue;
+    const [la, lo] = coords.querySelectorAll('input');
+    input.removeAttribute('list'); input.setAttribute('role', 'combobox'); input.setAttribute('aria-autocomplete', 'list'); input.setAttribute('aria-expanded', 'false');
+    const box = h('ul', { class: 'sug', role: 'listbox', hidden: true }); form.append(box);
+    let active = -1, items = [];
+    const close = () => { box.hidden = true; active = -1; input.setAttribute('aria-expanded', 'false'); };
+    const mark = () => items.forEach((li, i) => { li.classList.toggle('on', i === active); li.setAttribute('aria-selected', i === active ? 'true' : 'false'); });
+    const submit = () => {
       const r = addPlace(kind, input.value, la.value, lo.value);
-      toast(r.msg);
-      if (r.need) coords.hidden = false;
+      toast(r.msg); if (r.need) coords.hidden = false;
       if (r.ok) { input.value = la.value = lo.value = ''; coords.hidden = true; }
+    };
+    const pick = name => { input.value = name; close(); submit(); };
+    const refresh = () => {
+      const names = suggest(input.value); box.textContent = ''; active = -1;
+      items = names.map(n => {
+        const li = h('li', { role: 'option', 'aria-selected': 'false' }, flagEl(n), n);
+        li.addEventListener('mousedown', e => { e.preventDefault(); pick(n); });
+        box.append(li); return li;
+      });
+      box.hidden = !names.length; input.setAttribute('aria-expanded', names.length ? 'true' : 'false');
+    };
+    input.addEventListener('input', () => { refresh(); if (findCountry(input.value)) coords.hidden = true; });
+    input.addEventListener('focus', refresh);
+    input.addEventListener('blur', close);
+    input.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        if (box.hidden) refresh(); if (!items.length) return; e.preventDefault();
+        active = (active + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; mark();
+      } else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); pick(items[active].textContent); }
+      else if (e.key === 'Escape' && !box.hidden) { e.preventDefault(); e.stopPropagation(); close(); }
     });
-    input.addEventListener('input', () => { if (!findCountry(input.value)) return; coords.hidden = true; });
+    form.addEventListener('submit', e => { e.preventDefault(); close(); submit(); });
   }
 
   /* ---------- country panel ---------- */
@@ -312,7 +363,7 @@
     if (!kind) { panel.close(); return; }
     panel.textContent = '';
     panel.append(h('div', { class: 'phead' },
-      h('h2', { id: 'pTitle', text: p.name }),
+      h('h2', { id: 'pTitle' }, flagEl(p.name), p.name),
       h('span', { class: 'badge ' + (kind === 'visited' ? 'v' : 'w'), text: kind === 'visited' ? 'Visited' : 'Want to visit' }),
       h('button', { type: 'button', class: 'x', 'aria-label': 'Close', onclick: () => panel.close(), text: '✕' })));
     if (kind === 'visited') {
@@ -565,13 +616,13 @@
       spin += ((idle ? SPIN_DPS : 0) - spin) * (1 - Math.exp(-dt * 2));
       rot[0] += spin * dt;
     }
-    draw(); updatePins();
+    try { draw(); updatePins(); } catch (err) { if (!frame.bad) { frame.bad = 1; fail(err); } }
     requestAnimationFrame(frame);
   }
   const pinHover = () => !!pinLayer.querySelector('.pin:hover, .pin:focus-visible');
 
   layout();
-  refreshAll();
-  requestAnimationFrame(frame);
-  loadState().then(d => { if (d && Array.isArray(d.visited)) { state = normalise(d); RT.clear(); refreshAll(); } });
+  requestAnimationFrame(frame);                          // the globe starts first, whatever else happens
+  try { refreshAll(); } catch (err) { fail(err); }
+  loadState().then(d => { if (d && Array.isArray(d.visited)) { state = normalise(d); RT.clear(); refreshAll(); } }).catch(fail);
 })();
