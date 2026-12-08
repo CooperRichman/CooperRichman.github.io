@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cooper Richman: Education, Experience, Projects</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="stylesheet" href="portfolio.css">
+</head>
+<body>
+  <div class="panel">
+    <header class="hero">
+      <span class="logo">Tektronix</span>
+      <div class="screen">
+        <h1>Cooper Richman</h1>
+        <p>Computer Engineering, UMass Amherst ’26</p>
+      </div>
+    </header>
+
+    <nav class="bar" aria-label="Page sections">
+      <a class="btn" href="index.html">Scope</a>
+      <a class="btn" href="#education">Education</a>
+      <a class="btn" href="#experience">Experience</a>
+      <a class="btn" href="#projects">Projects</a>
+      <a class="btn" href="#interests">Interests</a>
+      <a class="btn" href="#contact">Contact</a>
+    </nav>
+
+    <main>
+      <!-- Everything below is placeholder text in [brackets]. Replace it with your own. -->
+      <section class="plate" id="education">
+        <h2>Education</h2>
+        <div class="entry">
+          <div class="when">Class of 2026</div>
+          <div>
+            <h3>B.S. in Computer Engineering</h3>
+            <p class="org">University of Massachusetts Amherst</p>
+            <p>[GPA, honors, or a line about your focus, such as embedded systems or digital design.]</p>
+            <ul class="courses" aria-label="Selected coursework">
+              <li>[Digital Design]</li><li>[Computer Architecture]</li><li>[Embedded Systems]</li><li>[Signals and Systems]</li><li>[Algorithms]</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="plate" id="experience">
+        <h2>Experience</h2>
+        <div class="entry">
+          <div class="when">[Month Year – Present]</div>
+          <div>
+            <h3>[Role title]</h3>
+            <p class="org">[Company or lab], [City, State]</p>
+            <ul><li>[What you built or owned, with a number if you have one.]</li><li>[A tool, language, or instrument you used.]</li></ul>
+          </div>
+        </div>
+        <div class="entry">
+          <div class="when">[Month Year – Month Year]</div>
+          <div>
+            <h3>[Role title]</h3>
+            <p class="org">[Company or lab], [City, State]</p>
+            <ul><li>[One concrete result.]</li><li>[One thing you learned or improved.]</li></ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="plate" id="projects">
+        <h2>Projects</h2>
+        <div class="grid">
+          <article class="proj"><div class="scr">[tools / languages]</div><h3>Oscilloscope homepage</h3><p>This site: a working 2213A front panel that draws my name with a beam you can slow down.</p></article>
+          <article class="proj"><div class="scr">[tools / languages]</div><h3>[Project name]</h3><p>[Two sentences: what it does and what you did.] <a href="https://github.com/your-handle">Code</a></p></article>
+          <article class="proj"><div class="scr">[tools / languages]</div><h3>[Project name]</h3><p>[Two sentences: what it does and what you did.] <a href="https://github.com/your-handle">Code</a></p></article>
+        </div>
+      </section>
+
+      <section class="plate" id="interests">
+        <h2>Interests</h2>
+        <ul class="chips"><li>[Test equipment]</li><li>[Travel]</li><li>[Hiking]</li><li>[Photography]</li><li>[Your interest]</li></ul>
+      </section>
+
+      <section class="plate" id="contact">
+        <h2>Contact</h2>
+        <p>[One line on what you’re looking for: roles, collaborations, or just saying hi.]</p>
+        <div class="links">
+          <a class="btn" href="mailto:you@example.com">Email</a>
+          <a class="btn" href="https://www.linkedin.com/in/your-handle" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a class="btn" href="https://github.com/your-handle" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a class="btn" href="travel.html">Travel</a>
+        </div>
+      </section>
+    </main>
+    <p class="foot">Cooper Richman · 2213A not included</p>
+  </div>
+
+  <script>
+    // Light the LED on the button for the section being read.
+    const links = [...document.querySelectorAll('.bar a[href^="#"]')];
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(l => { const on = l.hash === '#' + e.target.id; l.classList.toggle('on', on); on ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current'); });
+    }), { rootMargin: '-25% 0px -65% 0px' });
+    document.querySelectorAll('main section').forEach(s => io.observe(s));
+  </script>
+</body>
+</html>
