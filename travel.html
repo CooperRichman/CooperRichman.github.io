@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Travel · Cooper Richman</title>
-  <link rel="stylesheet" href="travel.css?v=3">
+  <link rel="stylesheet" href="travel.css?v=4">
 </head>
 <body>
   <canvas id="stars" aria-hidden="true"></canvas>
@@ -15,6 +15,7 @@
     <a class="back" href="index.html">← Scope</a>
     <h1>Places I’ve been <small id="count"></small></h1>
     <div class="tools">
+      <label class="tool sel">Country shading <select id="shade" aria-label="How much of a visited country is coloured on the globe"><option value="off">Off</option><option value="tint">Subtle</option><option value="full">Full</option></select></label>
       <button type="button" id="btnExport" class="tool">Back up</button>
       <button type="button" id="btnImport" class="tool">Restore</button>
       <input type="file" id="fileImport" accept="application/json,.json" hidden>
@@ -24,13 +25,8 @@
   <aside class="places left" aria-label="Countries visited">
     <h2>Visited <span id="cV"></span></h2>
     <form class="add" id="addV" autocomplete="off">
-      <input placeholder="Add a country…" aria-label="Add a country you have visited">
+      <input placeholder="Add a country or city…" aria-label="Add a country you have visited">
       <button aria-label="Add to visited">+</button>
-      <div class="coords" hidden>
-        <span>Not on the map. Enter its position:</span>
-        <input type="number" step="any" placeholder="lat" aria-label="Latitude">
-        <input type="number" step="any" placeholder="lon" aria-label="Longitude">
-      </div>
     </form>
     <ul id="listV"></ul>
   </aside>
@@ -38,24 +34,20 @@
   <aside class="places right" aria-label="Countries I want to visit">
     <h2>Want to visit <span id="cW"></span></h2>
     <form class="add" id="addW" autocomplete="off">
-      <input placeholder="Pin a country…" aria-label="Pin a country you want to visit">
+      <input placeholder="Pin a country or city…" aria-label="Pin a country you want to visit">
       <button aria-label="Add to wish list">+</button>
-      <div class="coords" hidden>
-        <span>Not on the map. Enter its position:</span>
-        <input type="number" step="any" placeholder="lat" aria-label="Latitude">
-        <input type="number" step="any" placeholder="lon" aria-label="Longitude">
-      </div>
     </form>
     <ul id="listW"></ul>
   </aside>
 
-  <p class="hint">Drag to spin · scroll to zoom · click a pin or a lit country to open it</p>
+  <p class="hint">Drag to spin · scroll to zoom (zoom right in to see city outlines) · click a pin to open it</p>
+  <p class="credit">City outlines © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors</p>
   <div id="tip" class="tip" role="status"></div>
   <div id="toast" class="toast" role="status"></div>
 
   <dialog id="panel" aria-labelledby="pTitle"></dialog>
 
-  <script src="globe-data.js?v=3"></script>
-  <script src="travel.js?v=3"></script>
+  <script src="globe-data.js?v=4"></script>
+  <script src="travel.js?v=4"></script>
 </body>
 </html>
