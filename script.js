@@ -37,7 +37,7 @@
   const TRACE = '240,251,255';   // trace color (r,g,b)
   const BLANK = 0.1;             // blanked moves cost this fraction of a lit move
   const TAU = 0.5;               // phosphor decay time constant, seconds
-  const DESIGN_W = 1600, DESIGN_H = 720, PAD = 14, MIN_S = 0.4, MAX_S = 2.2;
+  const DESIGN_W = 1400, DESIGN_H = 720, PAD = 14, MIN_S = 0.4, MAX_S = 2.2;
 
   const root = document.documentElement;
   const screen = document.getElementById('screen');
