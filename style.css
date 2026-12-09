@@ -23,9 +23,9 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-html { background: #1c1b19; scrollbar-gutter: stable; }
+html { background: #1c1b19; overflow: hidden; }
 body {
-  position: relative; min-height: 100svh; padding: 14px 0; display: flex;
+  position: relative; height: 100vh; height: 100dvh; overflow: hidden; padding: 14px; display: flex;
   background: #1c1b19; color: var(--ink);
   font-family: "Helvetica Neue", Arial, sans-serif;
 }
@@ -36,7 +36,7 @@ body {
   position: relative; width: var(--W); height: var(--H);
   transform: scale(var(--s)); transform-origin: 0 0;
   background: linear-gradient(180deg, var(--panel-hi), var(--panel-lo));
-  border-radius: 0; overflow: hidden;
+  border-radius: 22px; overflow: hidden;
   box-shadow: 0 30px 60px rgba(0,0,0,.55), inset 0 2px 0 rgba(255,255,255,.35);
 }
 .scope > *, .grp > *, .vd > * { position: absolute; }
