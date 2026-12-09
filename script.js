@@ -371,6 +371,36 @@
     drawCables();
   }
 
+  /* ---- first visit only: dim the panel, glow the beam speed knob, then spread light from it ---- */
+  (function intro() {
+    let seen = false;
+    try { seen = sessionStorage.getItem('scopeIntroSeen') === '1'; sessionStorage.setItem('scopeIntroSeen', '1'); } catch (e) {}
+    if (seen) return;                                  // already shown during this visit
+    const knob = document.getElementById('knob'), dial = knob.closest('.vd');
+    const label = [...root_.querySelectorAll('.lbl')].find(l => l.textContent.trim() === 'BEAM SPEED');
+    const CX = 1286.15, CY = 318, LEFT = 697, RMAX = 800, FEATHER = 70;   // design px
+    const dim = document.createElement('div'); dim.className = 'dimmer';
+    const box = document.createElement('div'); box.className = 'ringbox';
+    const ring = document.createElement('div'); ring.className = 'ring'; box.appendChild(ring);
+    root_.append(dim, box);
+    dial.classList.add('glow'); if (label) label.classList.add('lift');
+    let done = false;
+    function reveal(e) {
+      if (done || (e && e.type === 'keydown' && e.key === 'Tab')) return;
+      done = true;
+      dial.classList.remove('glow'); if (label) label.classList.remove('lift');
+      const t0 = performance.now(), D = reduce ? 1 : 2400;
+      (function step(now) {
+        const p = Math.min(1, (now - t0) / D), e2 = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        const r = e2 * RMAX, m = `radial-gradient(circle at ${CX - LEFT}px ${CY}px, transparent ${Math.max(0, r - FEATHER)}px, #000 ${r}px)`;
+        dim.style.webkitMaskImage = dim.style.maskImage = m;
+        ring.style.cssText = `left:${CX - LEFT - r}px;top:${CY - r}px;width:${2 * r}px;height:${2 * r}px;opacity:${p < .75 ? 1 : (1 - p) / .25}`;
+        if (p < 1) requestAnimationFrame(step); else { dim.remove(); box.remove(); }
+      })(performance.now());
+    }
+    ['pointerdown', 'wheel', 'keydown'].forEach(t => knob.addEventListener(t, reveal, { capture: true }));
+  })();
+
   new ResizeObserver(() => resize(false)).observe(screen);
   addEventListener('resize', fit);
   fit();

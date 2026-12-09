@@ -203,3 +203,20 @@ body {
 .vd.sm .k-label.slow { margin: 42px 0 0 -54px; }
 .vd.sm .k-label.fast { margin: 42px 0 0 29px; }
 .plate.explore .tab { height: 20px; padding-top: 4px; }
+
+/* ---- intensity + focus: one shared look, between khaki and white ---- */
+.kn.match { background: radial-gradient(circle at 38% 30%, #ede9d3, #cdc7ac 58%, #a59e86 100%); box-shadow: inset 0 0 0 2px rgba(80,74,52,.35); }
+.kn.match::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(rgba(0,0,0,.12) 0 2deg, transparent 2deg 6deg); -webkit-mask: radial-gradient(circle, transparent 66%, #000 68%); mask: radial-gradient(circle, transparent 66%, #000 68%); }
+
+/* ---- first-visit intro: dimmed panel, golden glow on beam speed, light expands when it is used ---- */
+.dimmer { left: 697px; top: 0; right: 0; bottom: 0; background: rgba(12,9,4,.3); z-index: 2; pointer-events: none; }
+.ringbox { left: 697px; top: 0; right: 0; bottom: 0; overflow: hidden; z-index: 2; pointer-events: none; }
+.ring { position: absolute; border-radius: 50%; border: 2px solid rgba(255,206,110,.7); box-shadow: 0 0 30px 6px rgba(255,190,70,.4), inset 0 0 40px 6px rgba(255,200,90,.22); }
+.vd.glow, .lbl.lift { z-index: 3; }
+.lbl.lift { text-shadow: 0 0 10px rgba(255,200,80,.85); }
+.vd.glow { animation: beamglow 2.2s ease-in-out infinite; }
+@keyframes beamglow {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(255,205,100,.55), 0 0 18px 6px rgba(255,190,60,.5), 0 0 44px 14px rgba(255,180,50,.28); }
+  50%      { box-shadow: 0 0 0 3px rgba(255,215,120,.9), 0 0 28px 10px rgba(255,200,70,.75), 0 0 64px 24px rgba(255,185,50,.42); }
+}
+@media (prefers-reduced-motion: reduce) { .vd.glow { animation: none; box-shadow: 0 0 0 3px rgba(255,215,120,.8), 0 0 28px 10px rgba(255,200,70,.6); } }
