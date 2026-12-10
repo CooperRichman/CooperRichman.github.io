@@ -210,7 +210,7 @@ body {
 .kn.match::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(rgba(0,0,0,.12) 0 2deg, transparent 2deg 6deg); -webkit-mask: radial-gradient(circle, transparent 66%, #000 68%); mask: radial-gradient(circle, transparent 66%, #000 68%); }
 
 /* ---- first-visit intro (kept cheap: static glow layer that only fades, one gradient var, one scaled ring) ---- */
-.dimmer { left: 697px; top: 0; right: 0; bottom: 0; background: rgba(12,9,4,.75); z-index: 2; pointer-events: none; contain: paint; --r: 0px;
+.dimmer { left: 697px; top: 0; right: 0; bottom: 0; background: rgba(12,9,4,0.75); z-index: 2; pointer-events: none; contain: paint; --r: 0px;
   -webkit-mask-image: radial-gradient(circle at 589.15px 318px, transparent calc(var(--r) - 70px), #000 var(--r));
           mask-image: radial-gradient(circle at 589.15px 318px, transparent calc(var(--r) - 70px), #000 var(--r)); }
 .ringbox { left: 697px; top: 0; right: 0; bottom: 0; overflow: hidden; z-index: 2; pointer-events: none; }
