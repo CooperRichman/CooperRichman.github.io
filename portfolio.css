@@ -30,6 +30,8 @@ body { margin: 0; background: var(--cream); color: var(--ink); font: 16px/1.6 "H
 .facts li { padding: 3px 9px; border: 1px solid rgba(241,238,227,.35); color: #d9d5c6; font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; border-radius: 2px; }
 .photo { flex: none; width: clamp(92px, 11vw, 160px); aspect-ratio: 1; object-fit: cover; border: 1px solid rgba(241,238,227,.5); border-radius: 4px; }
 
+#headshot { object-fit: cover; object-position: center 10%; }
+
 /* sections */
 .band { --c: var(--green); padding: clamp(32px, 5vw, 76px) var(--pad); background: color-mix(in srgb, var(--c) 9%, var(--cream)); border-top: 1px solid color-mix(in srgb, var(--c) 70%, #000 10%); }
 #education { --c: var(--green); }
@@ -52,11 +54,20 @@ body { margin: 0; background: var(--cream); color: var(--ink); font: 16px/1.6 "H
 
 /* image placeholders */
 .ph { background: #dcd8c9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%238d8977' stroke-width='2'%3E%3Crect x='6' y='9' width='36' height='30' rx='3'/%3E%3Ccircle cx='17' cy='20' r='3'/%3E%3Cpath d='M7 36l11-10 8 7 6-5 10 9'/%3E%3C/svg%3E") center / 34px no-repeat; border: 1px solid rgba(80,75,60,.3); border-radius: 3px; }
-.ph.sm { float: right; width: 56px; height: 56px; margin: 0 0 8px 14px; }
+.ph.real { background: none; }
+.ph.sm { float: right; width: 80px; height: 80px; margin: 0 0 8px 14px; }
 .ph.big { width: 100%; aspect-ratio: 4 / 3; background-size: 56px; }
 .card.proj { padding: 10px 10px 6px; }
 .card.proj .pbody { padding: 12px 10px 4px; }
 .card.proj .ph { margin-bottom: 0; }
+
+/* same boxes as .ph, without the placeholder background or icon */
+.pic { border: 1px solid rgba(80,75,60,.3); border-radius: 3px; overflow: hidden; }
+.pic.sm { float: right; width: 56px; height: 56px; margin: 0 0 8px 14px; }
+.pic.big { width: 100%; aspect-ratio: 4 / 3; }
+.card.proj .pic { margin-bottom: 0; }
+img.pic { display: block; object-fit: contain; background: #fff; }
+img.pic.big { object-fit: cover; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
 .chips li { padding: 4px 11px; font-size: 13px; font-weight: 600; background: color-mix(in srgb, var(--c) 22%, #f4f2ea); border: 1px solid color-mix(in srgb, var(--c) 70%, #000 15%); border-radius: 3px; }
