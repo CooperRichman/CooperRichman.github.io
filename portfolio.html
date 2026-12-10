@@ -119,13 +119,23 @@
   <p class="foot">Cooper Richman · Class of 2026</p>
 
   <script>
-    // Light the LED on the button for the section being read.
+    // Light the LED on the button for the section being read; at the very bottom, Contact.
     const links = [...document.querySelectorAll('.bar a[href^="#"]')];
-    const io = new IntersectionObserver(es => es.forEach(e => {
-      if (!e.isIntersecting) return;
-      links.forEach(l => { const on = l.hash === '#' + e.target.id; l.classList.toggle('on', on); on ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current'); });
-    }), { rootMargin: '-25% 0px -65% 0px' });
-    document.querySelectorAll('main section').forEach(s => io.observe(s));
+    const secs = [...document.querySelectorAll('main section')];
+    function update() {
+      let cur = null;
+      secs.forEach(s => { if (s.getBoundingClientRect().top <= innerHeight * 0.3) cur = s; });
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) cur = secs[secs.length - 1];
+      links.forEach(l => {
+        const on = !!cur && l.hash === '#' + cur.id;
+        l.classList.toggle('on', on);
+        on ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current');
+      });
+    }
+    let queued = false;
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; update(); }); } }, { passive: true });
+    addEventListener('resize', update);
+    update();
   </script>
 </body>
 </html>
