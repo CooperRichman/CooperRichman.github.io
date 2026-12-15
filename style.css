@@ -161,6 +161,29 @@ body {
 .led.pled { position: absolute; margin: -5px 0 0 -5px; width: 10px; height: 10px; background: #1b3a1d; }
 .led.pled.on { background: #3be05a; box-shadow: 0 0 8px #3be05a; }
 
+.under-construction {
+  position: relative;
+  overflow: hidden;
+}
+
+.under-construction::after {
+  content: "";
+  position: absolute;
+  width: 150%;
+  height: 18px;
+  top: 50%;
+  left: -25%;
+  transform: translateY(-50%) rotate(-45deg);
+  background: repeating-linear-gradient(
+    45deg,
+    #f5d000 0px,
+    #f5d000 12px,
+    #111 12px,
+    #111 24px
+  );
+  pointer-events: none;
+}
+
 /* ---- connectors ---- */
 .bnc {
   position: absolute; width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); border-radius: 50%;

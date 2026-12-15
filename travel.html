@@ -3,51 +3,63 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Travel · Cooper Richman</title>
-  <link rel="stylesheet" href="travel.css?v=4">
+  <title>Travel · Cooper Richman (under construction)</title>
+  <link rel="stylesheet" href="travel.css?v=5">
+  <link rel="stylesheet" href="travel-wip.css?v=5">
 </head>
-<body>
+<body class="locked">
   <canvas id="stars" aria-hidden="true"></canvas>
-  <canvas id="globe" role="img" aria-label="A rotating globe. Countries I have visited are lit gold, countries I plan to visit are lit blue."></canvas>
-  <div id="pins"></div>
+  <canvas id="globe" role="img" aria-label="A rotating globe showing sample travel pins. This page is still under construction."></canvas>
+  <div id="pins" aria-hidden="true"></div>
+  <div class="gshield" id="gshield"></div>
 
   <header class="bar">
     <a class="back" href="index.html">← Scope</a>
     <h1>Places I’ve been <small id="count"></small></h1>
-    <div class="tools">
-      <label class="tool sel">Country shading <select id="shade" aria-label="How much of a visited country is coloured on the globe"><option value="off">Off</option><option value="tint">Subtle</option><option value="full">Full</option></select></label>
-      <button type="button" id="btnExport" class="tool">Back up</button>
-      <button type="button" id="btnImport" class="tool">Restore</button>
-      <input type="file" id="fileImport" accept="application/json,.json" hidden>
+    <span class="wip">🚧 Under construction</span>
+    <div class="tools" aria-disabled="true">
+      <label class="tool sel">Country shading <select id="shade" disabled aria-label="Country shading (not available yet)"><option>Subtle</option></select></label>
+      <button type="button" class="tool" disabled>Back up</button>
+      <button type="button" class="tool" disabled>Restore</button>
     </div>
   </header>
 
-  <aside class="places left" aria-label="Countries visited">
+  <aside class="places left" aria-label="Countries visited (sample, disabled)" aria-disabled="true">
     <h2>Visited <span id="cV"></span></h2>
-    <form class="add" id="addV" autocomplete="off">
-      <input placeholder="Add a country or city…" aria-label="Add a country you have visited">
-      <button aria-label="Add to visited">+</button>
+    <form class="add" onsubmit="return false">
+      <input placeholder="Add a country or city…" aria-label="Add a country (not available yet)" disabled>
+      <button type="button" aria-label="Add to visited (not available yet)" disabled>+</button>
     </form>
     <ul id="listV"></ul>
   </aside>
 
-  <aside class="places right" aria-label="Countries I want to visit">
+  <aside class="places right" aria-label="Countries I want to visit (sample, disabled)" aria-disabled="true">
     <h2>Want to visit <span id="cW"></span></h2>
-    <form class="add" id="addW" autocomplete="off">
-      <input placeholder="Pin a country or city…" aria-label="Pin a country you want to visit">
-      <button aria-label="Add to wish list">+</button>
+    <form class="add" onsubmit="return false">
+      <input placeholder="Pin a country or city…" aria-label="Pin a country (not available yet)" disabled>
+      <button type="button" aria-label="Add to wish list (not available yet)" disabled>+</button>
     </form>
     <ul id="listW"></ul>
   </aside>
 
-  <p class="hint">Drag to spin · scroll to zoom (zoom right in to see city outlines) · click a pin to open it</p>
-  <p class="credit">City outlines © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors</p>
-  <div id="tip" class="tip" role="status"></div>
+  <p class="hint">Preview only · the pins and lists below are sample data · nothing here works yet</p>
+  <p class="credit">Map data: Natural Earth via world-atlas</p>
   <div id="toast" class="toast" role="status"></div>
 
-  <dialog id="panel" aria-labelledby="pTitle"></dialog>
+  <dialog id="soon" aria-labelledby="soonTitle">
+    <div class="soonbox">
+      <div class="cone" aria-hidden="true">🚧</div>
+      <h2 id="soonTitle">Still under construction</h2>
+      <p>My travel map isn’t finished yet. What you’re seeing is a preview with <b>sample data</b>, and everything on this page is switched off for now.</p>
+      <p class="muted">Soon: pin the countries and cities I’ve visited, with photos, notes and the people I met along the way.</p>
+      <div class="row">
+        <a class="btn" href="index.html">← Back to Scope</a>
+        <button type="button" class="btn ghost" id="soonOk">Take a look anyway</button>
+      </div>
+    </div>
+  </dialog>
 
   <script src="globe-data.js?v=4"></script>
-  <script src="travel.js?v=4"></script>
+  <script src="travel.js?v=5"></script>
 </body>
 </html>
