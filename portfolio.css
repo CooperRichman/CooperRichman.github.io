@@ -65,7 +65,7 @@ body { margin: 0; background: var(--cream); color: var(--ink); font: 16px/1.6 "H
 /* real images: no box, no background */
 .pic { border: 0; border-radius: 3px; overflow: hidden; }
 .pic.sm { float: right; width: 56px; height: 56px; margin: 0 0 8px 14px; }
-.pic.big { width: 100%; aspect-ratio: 4 / 3; }
+.pic.big { width: calc(100% * var(--scale, 1)); aspect-ratio: 4 / 3; margin-inline: auto; }
 .card.proj .pic { margin-bottom: 0; }
 img.pic { display: block; object-fit: contain; }
 img.pic.big { object-fit: cover; }
